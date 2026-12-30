@@ -704,6 +704,104 @@ class MendoraProvider extends ChangeNotifier {
     await deleteComment(comment);
   }
 
+  /// Computes aggregated user and recommendation metrics for the Admin Console.
+  ({
+    int totalUsers,
+    int registeredProfileCount,
+    int totalRecommendations,
+    int verifiedRecommendations,
+    int pendingRecommendations,
+    int totalGuides,
+    int totalComments,
+    double averageRating,
+    int topRatedCount,
+    List<({RepairCategory category, int prosCount, int guidesCount})>
+        categoryBreakdown,
+    List<({String day, int count})> weeklyActivity,
+  }) computeAdminStatistics() {
+    // Count distinct community authors + current user profile.
+    final uniqueUsers = <String>{
+      for (final comment in _comments) comment.authorName.trim().toLowerCase(),
+      if (_userProfile != null) _userProfile!.email.trim().toLowerCase(),
+    }..removeWhere((item) => item.isEmpty);
+
+    final totalPros = _localRepairs.length;
+    final verifiedPros = _localRepairs.where((p) => p.verified).length;
+    final pendingPros = totalPros - verifiedPros;
+
+    double avgRating = 0;
+    var topRated = 0;
+    if (totalPros > 0) {
+      var sum = 0.0;
+      for (final place in _localRepairs) {
+        final effective = effectiveRatingForPlace(place).rating;
+        sum += effective;
+        if (effective >= 4.5) {
+          topRated++;
+        }
+      }
+      avgRating = sum / totalPros;
+    }
+
+    final breakdown = _categories.map((category) {
+      final prosCount =
+          _localRepairs.where((p) => p.categoryId == category.id).length;
+      final guidesCount = guidesForCategory(category.id).length;
+      return (
+        category: category,
+        prosCount: prosCount,
+        guidesCount: guidesCount,
+      );
+    }).where((row) => row.prosCount > 0 || row.guidesCount > 0).toList()
+      ..sort(
+        (a, b) => (b.prosCount + b.guidesCount)
+            .compareTo(a.prosCount + a.guidesCount),
+      );
+
+    // 7-day rolling engagement counts derived from real completed repairs & comments.
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    const weekdayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    final activity = <({String day, int count})>[];
+    for (var offset = 6; offset >= 0; offset--) {
+      final target = today.subtract(Duration(days: offset));
+      final workCount = _completedWorks.where((w) {
+        final d = DateTime(
+          w.completedAt.year,
+          w.completedAt.month,
+          w.completedAt.day,
+        );
+        return d == target;
+      }).length;
+      final commentCount = _comments.where((c) {
+        final d = DateTime(
+          c.createdAt.year,
+          c.createdAt.month,
+          c.createdAt.day,
+        );
+        return d == target;
+      }).length;
+      activity.add((
+        day: weekdayLabels[target.weekday - 1],
+        count: workCount + commentCount,
+      ));
+    }
+
+    return (
+      totalUsers: uniqueUsers.length,
+      registeredProfileCount: _userProfile != null ? 1 : 0,
+      totalRecommendations: totalPros,
+      verifiedRecommendations: verifiedPros,
+      pendingRecommendations: pendingPros,
+      totalGuides: _guides.length,
+      totalComments: _comments.length,
+      averageRating: avgRating,
+      topRatedCount: topRated,
+      categoryBreakdown: breakdown,
+      weeklyActivity: activity,
+    );
+  }
+
   /// Registers a user via Firebase Auth when configured, or falls back to
   /// local profile-only storage (never storing plaintext passwords).
   Future<void> registerUser({

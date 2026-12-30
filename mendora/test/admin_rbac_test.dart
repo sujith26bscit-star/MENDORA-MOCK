@@ -117,7 +117,48 @@ void main() {
 
     expect(provider.currentRole, UserRole.moderator);
     expect(find.text('MODERATOR'), findsOneWidget);
+    expect(find.text('Overview'), findsOneWidget);
+    expect(find.text('Users & Recommendations'), findsOneWidget);
     expect(find.text('Broadcast'), findsNothing);
+  });
+
+  testWidgets('Admin Overview tab renders user and recommendation statistics',
+      (tester) async {
+    final auth = _FakeRoleAuthService(UserRole.admin);
+    final provider = MendoraProvider(
+      guideRepository: GuideRepository(
+        preloaded: const GuideCatalog(categories: [], guides: []),
+      ),
+      workLogService: InMemoryWorkLogService(),
+      commentService: InMemoryCommentService(),
+      authService: auth,
+    );
+    await provider.initialize();
+    await provider.signInAsAdmin(
+      email: 'admin@mendora.app',
+      password: 'AdminPassword1!',
+    );
+
+    final stats = provider.computeAdminStatistics();
+    expect(stats.totalRecommendations, provider.localRepairs.length);
+    expect(stats.weeklyActivity.length, 7);
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<MendoraProvider>.value(
+        value: provider,
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const AdminDashboardScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('ADMIN'), findsOneWidget);
+    expect(find.text('Users & Recommendations'), findsOneWidget);
+    expect(find.text('Broadcast'), findsOneWidget);
+    expect(find.text('7-Day Activity'), findsOneWidget);
+    expect(find.text('Verification Health'), findsOneWidget);
   });
 
   testWidgets('AdminDashboardScreen blocks direct access for non-admin role',
