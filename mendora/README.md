@@ -5,7 +5,7 @@
 ## Features
 
 - **Personalized Recommendations (Home)** — Search repairs, tools, or topics; view quick summary metrics (completed count, active guides, estimated savings); resume in-progress guides; and discover recommended repairs ranked by your focus topics, bookmarks, difficulty, and duration.
-- **Topic-Specific Guidance (Topics)** — Browse 8 repair categories (Plumbing, Electrical, Furniture, Appliances, Walls & Paint, Doors & Outdoors, Bikes & Gear, Tech & Devices) with difficulty filtering and focus-topic starring.
+- **Topic-Specific Guidance (Topics)** — Browse 10 repair categories (Mobile Repair, Laptop Repair, Electrical, Plumbing, Vehicle Repair, Furniture, Appliances, Walls & Paint, Doors & Outdoors, Bikes & Gear) with difficulty filtering and focus-topic starring.
 - **Interactive Repair Checklists (Guide Detail)** — Review safety notes, required tools, and materials, then tap steps to check them off with instant SQLite persistence and expandable pro tips.
 - **Work Log Tracker (Work Log)** — Track both **In Progress** checklists (swipe to dismiss) and **Completed** repairs with category filters, manual custom repair logging, notes, undoable deletion, and total time/savings summaries.
 - **Local Preferences (Settings)** — Light / Dark / System theme mode, preferred focus topics, local history clearing, and a safety disclaimer.

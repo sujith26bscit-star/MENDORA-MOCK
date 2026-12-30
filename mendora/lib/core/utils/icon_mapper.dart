@@ -21,6 +21,12 @@ class IconMapper {
         return Icons.pedal_bike_rounded;
       case 'devices':
         return Icons.devices_rounded;
+      case 'smartphone':
+        return Icons.smartphone_rounded;
+      case 'laptop':
+        return Icons.laptop_mac_rounded;
+      case 'directions_car':
+        return Icons.directions_car_rounded;
       default:
         return Icons.handyman_rounded;
     }

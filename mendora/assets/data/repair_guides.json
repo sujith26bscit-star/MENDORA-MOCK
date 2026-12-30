@@ -1,11 +1,18 @@
 {
   "categories": [
     {
-      "id": "plumbing",
-      "name": "Plumbing",
-      "description": "Leaks, clogs, faucets, and everyday water fixtures.",
-      "icon": "plumbing",
+      "id": "mobile",
+      "name": "Mobile Repair",
+      "description": "Charging ports, battery drain, screens, and speaker fixes.",
+      "icon": "smartphone",
       "colorHex": "#1565C0"
+    },
+    {
+      "id": "laptop",
+      "name": "Laptop Repair",
+      "description": "Overheating, battery charging, sluggishness, and keyboard care.",
+      "icon": "laptop",
+      "colorHex": "#1D4ED8"
     },
     {
       "id": "electrical",
@@ -13,6 +20,20 @@
       "description": "Safe low-risk checks, fixtures, outlets, and lighting.",
       "icon": "bolt",
       "colorHex": "#0284C7"
+    },
+    {
+      "id": "plumbing",
+      "name": "Plumbing",
+      "description": "Leaks, clogs, faucets, and everyday water fixtures.",
+      "icon": "plumbing",
+      "colorHex": "#0D9488"
+    },
+    {
+      "id": "vehicle",
+      "name": "Vehicle Repair",
+      "description": "Dead batteries, wipers, tire pressure, and routine checks.",
+      "icon": "directions_car",
+      "colorHex": "#334155"
     },
     {
       "id": "furniture",
@@ -26,7 +47,7 @@
       "name": "Appliances",
       "description": "Fridge seals, washer filters, dryer vents, and upkeep.",
       "icon": "kitchen",
-      "colorHex": "#0D9488"
+      "colorHex": "#0891B2"
     },
     {
       "id": "walls",
@@ -40,24 +61,295 @@
       "name": "Doors & Outdoors",
       "description": "Squeaky hinges, weatherstripping, locks, and garden tools.",
       "icon": "door_front_door",
-      "colorHex": "#334155"
+      "colorHex": "#475569"
     },
     {
       "id": "bikes",
       "name": "Bikes & Gear",
       "description": "Tire flats, chain care, brake tension, and basic tuning.",
       "icon": "pedal_bike",
-      "colorHex": "#0891B2"
-    },
-    {
-      "id": "tech",
-      "name": "Tech & Devices",
-      "description": "Charging ports, dust cleaning, cables, and battery care.",
-      "icon": "devices",
-      "colorHex": "#1D4ED8"
+      "colorHex": "#0369A1"
     }
   ],
   "guides": [
+    {
+      "id": "clean-phone-charging-port",
+      "categoryId": "mobile",
+      "title": "Clean a Loose Phone Charging Port",
+      "summary": "Safely clear compacted pocket lint that stops cables from clicking in solidly.",
+      "difficulty": "easy",
+      "estimatedMinutes": 10,
+      "estimatedSavings": 65,
+      "isRecommended": true,
+      "safetyNote": "Power off the phone first and never insert metal pins, needles, or liquids inside the charging port.",
+      "tools": ["Wooden or plastic toothpick", "Bright flashlight", "Compressed air (optional)"],
+      "materials": [],
+      "steps": [
+        {
+          "order": 1,
+          "title": "Power down completely",
+          "instruction": "Shut off your phone and unplug any cable so the charging contacts are not energized."
+        },
+        {
+          "order": 2,
+          "title": "Inspect with a bright light",
+          "instruction": "Look straight into the port to spot compacted grey lint along the back wall where the cable latches."
+        },
+        {
+          "order": 3,
+          "title": "Loosen lint gently",
+          "instruction": "Using a non-metallic wooden toothpick, gently scrape along the edges—never force downward on the center contact pins."
+        },
+        {
+          "order": 4,
+          "title": "Blow clear and test cable",
+          "instruction": "Give a short upright burst of compressed air, restart the device, and verify the cable snaps firmly into place."
+        }
+      ]
+    },
+    {
+      "id": "fix-draining-phone-battery",
+      "categoryId": "mobile",
+      "title": "Diagnose & Fix Fast Phone Battery Drain",
+      "summary": "Identify runaway apps, recalibrate charging habits, and check battery health.",
+      "difficulty": "easy",
+      "estimatedMinutes": 15,
+      "estimatedSavings": 55,
+      "isRecommended": true,
+      "safetyNote": "Stop using and replace the device professionally if the battery feels swollen, hot, or lifts the screen.",
+      "tools": ["Phone charger (certified)", "Settings app"],
+      "materials": [],
+      "steps": [
+        {
+          "order": 1,
+          "title": "Inspect battery usage stats",
+          "instruction": "Open Settings → Battery → Usage to pinpoint apps draining power excessively in the background."
+        },
+        {
+          "order": 2,
+          "title": "Restrict background drainers",
+          "instruction": "Switch high-usage apps to Optimized/Restricted battery mode, disable unused location access, and update outdated apps."
+        },
+        {
+          "order": 3,
+          "title": "Check screen and radio settings",
+          "instruction": "Enable Adaptive Brightness, shorten screen timeout to 30–60 seconds, and turn off 5G/Bluetooth/hotspot when not needed."
+        },
+        {
+          "order": 4,
+          "title": "Verify cable & thermal health",
+          "instruction": "Charge away from pillows or direct sunlight using a certified adapter, and monitor temperature for the next day.",
+          "tip": "Keeping charge levels between 20% and 80% slows long-term lithium battery wear."
+        }
+      ]
+    },
+    {
+      "id": "replace-phone-screen-protector",
+      "categoryId": "mobile",
+      "title": "Replace a Cracked Tempered Glass Protector",
+      "summary": "Remove shattered glass safely and apply a bubble-free replacement protector.",
+      "difficulty": "easy",
+      "estimatedMinutes": 15,
+      "estimatedSavings": 30,
+      "isRecommended": false,
+      "safetyNote": "Lift chipped glass slowly so tiny splinters do not flake off or scratch your fingertips.",
+      "tools": ["Dust-removal stickers", "Microfiber cloth", "Alignment tray (optional)"],
+      "materials": ["Alcohol prep wipe", "Tempered glass screen protector"],
+      "steps": [
+        {
+          "order": 1,
+          "title": "Peel off the old protector",
+          "instruction": "Lift one corner gently with a plastic card or fingernail and peel back smoothly from the screen."
+        },
+        {
+          "order": 2,
+          "title": "Clean and dry the display",
+          "instruction": "Wipe away fingerprints with the alcohol pad, polish dry with a lint-free microfiber cloth, and dab away specks with a dust sticker."
+        },
+        {
+          "order": 3,
+          "title": "Align and drop smoothly",
+          "instruction": "Hold the new glass by its edges, align with the earpiece and camera cutout, then press the center gently so adhesive spreads outward.",
+          "tip": "Apply protectors in a slightly steamy bathroom to reduce floating dust particles."
+        }
+      ]
+    },
+    {
+      "id": "fix-overheating-laptop",
+      "categoryId": "laptop",
+      "title": "Clean Laptop Vents & Fix Overheating",
+      "summary": "Clear dust from cooling vents and reduce thermal throttling and loud fan noise.",
+      "difficulty": "easy",
+      "estimatedMinutes": 25,
+      "estimatedSavings": 85,
+      "isRecommended": true,
+      "safetyNote": "Shut down completely, unplug the power adapter, and hold fan blades still when using compressed air to prevent bearing damage.",
+      "tools": ["Compressed air can", "Soft anti-static brush", "Microfiber cloth"],
+      "materials": [],
+      "steps": [
+        {
+          "order": 1,
+          "title": "Power off and disconnect",
+          "instruction": "Shut down the laptop fully (not sleep), unplug the charger, and disconnect all USB accessories."
+        },
+        {
+          "order": 2,
+          "title": "Blow dust out of vents",
+          "instruction": "Hold the compressed air can upright and fire short bursts diagonally through intake and exhaust vents along the hinge or sides."
+        },
+        {
+          "order": 3,
+          "title": "Brush keyboard & grille openings",
+          "instruction": "Gently loosen lint around speaker grilles and bottom airflow slots with a soft dry brush."
+        },
+        {
+          "order": 4,
+          "title": "Check background CPU load",
+          "instruction": "Restart on a hard flat surface, open Task Manager / Activity Monitor, and close runaway browser tabs or startup tasks.",
+          "tip": "Never place a running laptop directly on blankets or cushions that block bottom intake vents."
+        }
+      ]
+    },
+    {
+      "id": "fix-laptop-not-charging",
+      "categoryId": "laptop",
+      "title": "Troubleshoot a Laptop Not Charging",
+      "summary": "Isolate wall outlet, adapter, port debris, and battery controller glitches safely.",
+      "difficulty": "easy",
+      "estimatedMinutes": 20,
+      "estimatedSavings": 95,
+      "isRecommended": false,
+      "safetyNote": "Stop immediately if the charger cable shows frayed insulation, exposed wires, or burning smells.",
+      "tools": ["Flashlight", "Wooden toothpick", "Known-working wall outlet"],
+      "materials": [],
+      "steps": [
+        {
+          "order": 1,
+          "title": "Verify outlet and cable integrity",
+          "instruction": "Plug the charger directly into a known-working wall outlet (bypassing power strips) and check for kinks or damage along the brick and plug."
+        },
+        {
+          "order": 2,
+          "title": "Inspect the charging port",
+          "instruction": "Shine a flashlight into the USB-C or barrel port and carefully sweep out trapped lint with a wooden toothpick."
+        },
+        {
+          "order": 3,
+          "title": "Perform a power reset",
+          "instruction": "Shut down, unplug the charger, and hold the power button for 20 seconds to discharge residual static from the charging controller."
+        },
+        {
+          "order": 4,
+          "title": "Reconnect and verify wattage",
+          "instruction": "Plug the adapter back in and check the charging LED. If using USB-C, try an alternate charging-rated port and confirm sufficient wattage."
+        }
+      ]
+    },
+    {
+      "id": "speed-up-slow-laptop",
+      "categoryId": "laptop",
+      "title": "Speed Up a Sluggish Laptop",
+      "summary": "Free disk headroom, trim heavy startup apps, and tune performance settings.",
+      "difficulty": "easy",
+      "estimatedMinutes": 30,
+      "estimatedSavings": 75,
+      "isRecommended": false,
+      "safetyNote": "Back up important documents before deleting large files or uninstalling unfamiliar software.",
+      "tools": ["System settings / Task Manager"],
+      "materials": [],
+      "steps": [
+        {
+          "order": 1,
+          "title": "Disable heavy startup apps",
+          "instruction": "Open Task Manager → Startup (or System Settings → Login Items) and disable apps you do not need launched at boot."
+        },
+        {
+          "order": 2,
+          "title": "Free at least 15% storage",
+          "instruction": "Empty Downloads/Recycle Bin and remove unused large apps or old installers so your SSD maintains fast read/write speeds."
+        },
+        {
+          "order": 3,
+          "title": "Run OS updates and malware scan",
+          "instruction": "Install pending system updates and run a quick built-in Defender / security scan to rule out background processes."
+        },
+        {
+          "order": 4,
+          "title": "Reboot and measure responsiveness",
+          "instruction": "Restart (not Shut Down) once updates finish and verify boot time and tab switching speed."
+        }
+      ]
+    },
+    {
+      "id": "fix-loose-outlet-cover",
+      "categoryId": "electrical",
+      "title": "Reset a Tripped Breaker or GFCI Safely",
+      "summary": "Systematically restore power to dead rooms or bathroom outlets without guesswork.",
+      "difficulty": "easy",
+      "estimatedMinutes": 15,
+      "estimatedSavings": 85,
+      "isRecommended": true,
+      "safetyNote": "Never open the breaker panel wiring cover or touch exposed wires. Call a licensed electrician if a breaker trips repeatedly.",
+      "tools": ["Flashlight", "Outlet tester (optional)"],
+      "materials": [],
+      "steps": [
+        {
+          "order": 1,
+          "title": "Unplug high-draw appliances",
+          "instruction": "Disconnect space heaters, hair dryers, kettles, or toasters on the affected circuit to rule out a simple overload."
+        },
+        {
+          "order": 2,
+          "title": "Check nearby GFCI outlets",
+          "instruction": "Look in bathrooms, kitchens, garages, and outdoor walls for outlets with TEST/RESET buttons. Press RESET firmly until it clicks."
+        },
+        {
+          "order": 3,
+          "title": "Reset the tripped breaker",
+          "instruction": "Open the main breaker panel, locate the switch sitting halfway between ON and OFF, flip it fully OFF, then firmly back ON."
+        },
+        {
+          "order": 4,
+          "title": "Verify stability",
+          "instruction": "Test the wall outlet with a lamp or phone charger. If it trips again immediately, stop and contact a qualified electrician."
+        }
+      ]
+    },
+    {
+      "id": "replace-light-fixture",
+      "categoryId": "electrical",
+      "title": "Replace a Standard Ceiling Lamp Shade & Bulb Socket Check",
+      "summary": "Safely swap worn shades, tighten flickering bulbs, and upgrade to efficient LEDs.",
+      "difficulty": "medium",
+      "estimatedMinutes": 30,
+      "estimatedSavings": 60,
+      "isRecommended": false,
+      "safetyNote": "Turn off both the wall switch and the circuit breaker before touching any fixture parts. Verify the bulb is cool.",
+      "tools": ["Sturdy step ladder", "Voltage tester", "Microfiber cloth"],
+      "materials": ["Compatible LED bulb", "Replacement shade or finial"],
+      "steps": [
+        {
+          "order": 1,
+          "title": "Cut power at the breaker",
+          "instruction": "Switch off the light and flip its breaker OFF. Confirm with a non-contact voltage tester that no power is present."
+        },
+        {
+          "order": 2,
+          "title": "Remove the shade and bulb",
+          "instruction": "Support the glass shade with one hand while unscrewing the mounting ring or thumbscrews. Remove the old bulb carefully."
+        },
+        {
+          "order": 3,
+          "title": "Inspect socket tab and clean",
+          "instruction": "Check for scorch marks or looseness. Wipe dust from the canopy and shade with a dry microfiber cloth."
+        },
+        {
+          "order": 4,
+          "title": "Install new LED and shade",
+          "instruction": "Screw in a wattage-appropriate LED bulb, reinstall the shade evenly, restore breaker power, and test switch operation."
+        }
+      ]
+    },
     {
       "id": "fix-dripping-faucet",
       "categoryId": "plumbing",
@@ -172,72 +464,98 @@
       ]
     },
     {
-      "id": "fix-loose-outlet-cover",
-      "categoryId": "electrical",
-      "title": "Reset a Tripped Breaker or GFCI Safely",
-      "summary": "Systematically restore power to dead rooms or bathroom outlets without guesswork.",
-      "difficulty": "easy",
-      "estimatedMinutes": 15,
+      "id": "jump-start-car-battery",
+      "categoryId": "vehicle",
+      "title": "Safely Jump-Start a Dead Car Battery",
+      "summary": "Connect jumper cables in the exact safe sequence to revive a stalled vehicle.",
+      "difficulty": "medium",
+      "estimatedMinutes": 20,
       "estimatedSavings": 85,
       "isRecommended": true,
-      "safetyNote": "Never open the breaker panel wiring cover or touch exposed wires. Call a licensed electrician if a breaker trips repeatedly.",
-      "tools": ["Flashlight", "Outlet tester (optional)"],
+      "safetyNote": "Wear eye protection, verify neither battery is cracked or leaking, and never let the red and black clamps touch each other while connected.",
+      "tools": ["Jumper cables (heavy-duty)", "Safety glasses", "Work gloves"],
       "materials": [],
       "steps": [
         {
           "order": 1,
-          "title": "Unplug high-draw appliances",
-          "instruction": "Disconnect space heaters, hair dryers, kettles, or toasters on the affected circuit to rule out a simple overload."
+          "title": "Park safely and turn off ignitions",
+          "instruction": "Position both vehicles close without touching, engage parking brakes, shift to Park/Neutral, and turn off lights and engines."
         },
         {
           "order": 2,
-          "title": "Check nearby GFCI outlets",
-          "instruction": "Look in bathrooms, kitchens, garages, and outdoor walls for outlets with TEST/RESET buttons. Press RESET firmly until it clicks."
+          "title": "Attach positive (red) clamps",
+          "instruction": "Connect one RED clamp to the dead battery's (+) terminal, then the other RED clamp to the donor battery's (+) terminal."
         },
         {
           "order": 3,
-          "title": "Reset the tripped breaker",
-          "instruction": "Open the main breaker panel, locate the switch sitting halfway between ON and OFF, flip it fully OFF, then firmly back ON."
+          "title": "Attach negative (black) clamps",
+          "instruction": "Connect one BLACK clamp to the donor battery's (−) terminal, then the final BLACK clamp to unpainted metal on the dead car's engine block/chassis away from the battery."
         },
         {
           "order": 4,
-          "title": "Verify stability",
-          "instruction": "Test the wall outlet with a lamp or phone charger. If it trips again immediately, stop and contact a qualified electrician."
+          "title": "Start donor, wait, then crank",
+          "instruction": "Start the donor car and let it idle 2–3 minutes. Attempt to start the stalled car, then remove cables in the exact reverse order.",
+          "tip": "Drive for 20–30 minutes afterward so the alternator recharges the battery."
         }
       ]
     },
     {
-      "id": "replace-light-fixture",
-      "categoryId": "electrical",
-      "title": "Replace a Standard Ceiling Lamp Shade & Bulb Socket Check",
-      "summary": "Safely swap worn shades, tighten flickering bulbs, and upgrade to efficient LEDs.",
-      "difficulty": "medium",
-      "estimatedMinutes": 30,
-      "estimatedSavings": 60,
+      "id": "replace-car-wiper-blades",
+      "categoryId": "vehicle",
+      "title": "Replace Worn Windshield Wiper Blades",
+      "summary": "Stop streaking and squeaking in heavy rain with a quick 10-minute blade swap.",
+      "difficulty": "easy",
+      "estimatedMinutes": 10,
+      "estimatedSavings": 35,
       "isRecommended": false,
-      "safetyNote": "Turn off both the wall switch and the circuit breaker before touching any fixture parts. Verify the bulb is cool.",
-      "tools": ["Sturdy step ladder", "Voltage tester", "Microfiber cloth"],
-      "materials": ["Compatible LED bulb", "Replacement shade or finial"],
+      "safetyNote": "Lay a thick folded towel across the windshield glass so a spring-loaded wiper arm cannot snap back and crack the glass.",
+      "tools": ["Folded towel"],
+      "materials": ["Matched replacement wiper blades (driver & passenger sizes)"],
       "steps": [
         {
           "order": 1,
-          "title": "Cut power at the breaker",
-          "instruction": "Switch off the light and flip its breaker OFF. Confirm with a non-contact voltage tester that no power is present."
+          "title": "Lift arm and protect glass",
+          "instruction": "Place a folded towel on the windshield, then lift the wiper arm away from the glass until it stands upright."
         },
         {
           "order": 2,
-          "title": "Remove the shade and bulb",
-          "instruction": "Support the glass shade with one hand while unscrewing the mounting ring or thumbscrews. Remove the old bulb carefully."
+          "title": "Release the old blade",
+          "instruction": "Pivot the blade perpendicular, press the small release tab inside the J-hook connector, and slide the blade downward off the hook."
         },
         {
           "order": 3,
-          "title": "Inspect socket tab and clean",
-          "instruction": "Check for scorch marks or looseness. Wipe dust from the canopy and shade with a dry microfiber cloth."
+          "title": "Snap new blade into place",
+          "instruction": "Slide the replacement blade connector up into the J-hook until you hear a firm click, gently tug to verify it is locked, and lower onto the glass."
+        }
+      ]
+    },
+    {
+      "id": "check-car-tire-pressure",
+      "categoryId": "vehicle",
+      "title": "Check & Top Up Car Tire Pressure & Tread",
+      "summary": "Improve fuel economy, braking grip, and tire lifespan with a monthly check.",
+      "difficulty": "easy",
+      "estimatedMinutes": 15,
+      "estimatedSavings": 40,
+      "isRecommended": false,
+      "safetyNote": "Measure pressure when tires are cold (before driving or 3 hours after) for an accurate PSI reading.",
+      "tools": ["Digital tire pressure gauge", "Portable air compressor or station pump"],
+      "materials": [],
+      "steps": [
+        {
+          "order": 1,
+          "title": "Find the recommended PSI",
+          "instruction": "Read the white tire placard sticker inside the driver's door jamb—do not inflate to the max PSI printed on the tire sidewall."
         },
         {
-          "order": 4,
-          "title": "Install new LED and shade",
-          "instruction": "Screw in a wattage-appropriate LED bulb, reinstall the shade evenly, restore breaker power, and test switch operation."
+          "order": 2,
+          "title": "Check each tire pressure",
+          "instruction": "Unscrew the valve stem cap, press the gauge firmly straight onto the stem, and note the PSI for all four tires (plus the spare)."
+        },
+        {
+          "order": 3,
+          "title": "Inflate to spec and check tread",
+          "instruction": "Add air in short bursts until matching the door-jamb PSI, reinstall valve caps, and inspect tread grooves for wear bars or nails."
         }
       ]
     },
@@ -476,41 +794,6 @@
           "order": 4,
           "title": "Check tire casing and reassemble",
           "instruction": "Run fingertips gently inside the tire to remove sharp debris, tuck the tube in without twists, reseat the bead, and inflate to recommended PSI."
-        }
-      ]
-    },
-    {
-      "id": "clean-phone-charging-port",
-      "categoryId": "tech",
-      "title": "Clean a Loose Phone Charging Port",
-      "summary": "Safely clear compacted pocket lint that stops cables from clicking in solidly.",
-      "difficulty": "easy",
-      "estimatedMinutes": 10,
-      "estimatedSavings": 65,
-      "isRecommended": true,
-      "safetyNote": "Power off the phone first and never insert metal pins, needles, or liquids inside the charging port.",
-      "tools": ["Wooden or plastic toothpick", "Bright flashlight", "Compressed air (optional)"],
-      "materials": [],
-      "steps": [
-        {
-          "order": 1,
-          "title": "Power down completely",
-          "instruction": "Shut off your phone and unplug any cable so the charging contacts are not energized."
-        },
-        {
-          "order": 2,
-          "title": "Inspect with a bright light",
-          "instruction": "Look straight into the port to spot compacted grey lint along the back wall where the cable latches."
-        },
-        {
-          "order": 3,
-          "title": "Loosen lint gently",
-          "instruction": "Using a non-metallic wooden toothpick, gently scrape along the edges—never force downward on the center contact pins."
-        },
-        {
-          "order": 4,
-          "title": "Blow clear and test cable",
-          "instruction": "Give a short upright burst of compressed air, restart the device, and verify the cable snaps firmly into place."
         }
       ]
     }

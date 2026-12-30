@@ -100,8 +100,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         badge: '02 • GUIDED STEPS',
         title: 'Step-by-Step\nTopic Guidance',
         description:
-            'Explore 8 everyday repair topics with safety notes, tool lists, and interactive checklists you can tap off.',
-        highlights: ['8 repair topics', 'Built-in safety notes'],
+            'Explore 10 everyday repair topics with safety notes, tool lists, and interactive checklists you can tap off.',
+        highlights: ['10 repair topics', 'Built-in safety notes'],
         illustration: _GuidanceIllustration(),
       ),
       const _OnboardingSlide(
