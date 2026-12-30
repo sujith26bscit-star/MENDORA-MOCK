@@ -215,6 +215,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: ProfileAvatar(
                           initials: profile.initials,
                           photoPath: profile.photoPath,
+                          photoUrl: profile.photoUrl,
                           size: 38,
                           showBorder: true,
                           borderColor: theme.colorScheme.primaryContainer,

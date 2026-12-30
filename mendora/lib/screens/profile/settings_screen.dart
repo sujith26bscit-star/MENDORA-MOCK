@@ -154,6 +154,7 @@ class SettingsScreen extends StatelessWidget {
                           ProfileAvatar(
                             initials: profile.initials,
                             photoPath: profile.photoPath,
+                            photoUrl: profile.photoUrl,
                             size: 54,
                           ),
                           const SizedBox(width: 12),
@@ -392,6 +393,76 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppConstants.spacingLg),
+          Text('Firebase & Cloud Sync', style: theme.textTheme.titleLarge),
+          const SizedBox(height: 10),
+          Card(
+            child: Column(
+              children: [
+                _CloudStatusTile(
+                  icon: Icons.verified_user_outlined,
+                  title: 'Firebase Authentication',
+                  connected: provider.isFirebaseConfigured,
+                ),
+                const Divider(height: 1),
+                _CloudStatusTile(
+                  icon: Icons.cloud_outlined,
+                  title: 'Cloud Firestore',
+                  connected: provider.isCloudSyncActive,
+                ),
+                const Divider(height: 1),
+                _CloudStatusTile(
+                  icon: Icons.photo_library_outlined,
+                  title: 'Firebase Storage (Avatars)',
+                  connected: provider.isFirebaseStorageActive,
+                ),
+                const Divider(height: 1),
+                _CloudStatusTile(
+                  icon: Icons.notifications_active_outlined,
+                  title: 'Firebase Cloud Messaging',
+                  connected: provider.isFirebaseMessagingActive,
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(
+                    Icons.sync_rounded,
+                    color: theme.colorScheme.primary,
+                  ),
+                  title: const Text('Sync data now'),
+                  subtitle: Text(
+                    provider.lastSyncedAt == null
+                        ? 'Upload profile, favourites, ratings & progress'
+                        : 'Last synced at ${provider.lastSyncedAt!.hour.toString().padLeft(2, '0')}:${provider.lastSyncedAt!.minute.toString().padLeft(2, '0')}',
+                  ),
+                  trailing: provider.isSyncing
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : TextButton(
+                          onPressed: () async {
+                            final ok = await provider.syncAllToCloud();
+                            if (!context.mounted) {
+                              return;
+                            }
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  ok
+                                      ? 'All Mendora data synced to Firestore!'
+                                      : 'Sign in with Firebase first to enable cloud sync.',
+                                ),
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                          },
+                          child: const Text('Sync'),
+                        ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppConstants.spacingLg),
           Text('Data & storage', style: theme.textTheme.titleLarge),
           const SizedBox(height: 10),
           Card(
@@ -548,6 +619,45 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _CloudStatusTile extends StatelessWidget {
+  const _CloudStatusTile({
+    required this.icon,
+    required this.title,
+    required this.connected,
+  });
+
+  final IconData icon;
+  final String title;
+  final bool connected;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final statusColor = connected ? AppColors.success : AppColors.warning;
+
+    return ListTile(
+      dense: true,
+      leading: Icon(icon, color: theme.colorScheme.primary, size: 20),
+      title: Text(title, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurface, fontWeight: FontWeight.w600)),
+      trailing: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          color: statusColor.withAlpha(22),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Text(
+          connected ? 'Connected' : 'Local mode',
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            color: statusColor,
+          ),
+        ),
       ),
     );
   }

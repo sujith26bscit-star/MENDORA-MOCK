@@ -133,4 +133,14 @@ service cloud.firestore {
 }
 ```
 
+### Deploy Firestore & Storage Security Rules
+
+Ready-to-deploy rule files are included in `firebase/`:
+- `firebase/firestore.rules` — protects `users/{uid}` data, community comments, admin broadcasts, and role-gated `local_repairs` moderation.
+- `firebase/storage.rules` — restricts `avatars/{uid}.jpg` writes/deletes to the owning user (< 5 MB images).
+
+```powershell
+firebase deploy --only firestore:rules,storage
+```
+
 > Note: Release builds currently use the debug signing config. Configure a production keystore in `android/app/build.gradle.kts` before publishing.

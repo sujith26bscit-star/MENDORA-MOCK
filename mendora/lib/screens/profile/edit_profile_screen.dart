@@ -374,6 +374,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               ProfileAvatar(
                                 initials: _previewInitials,
                                 photoPath: _photoPath,
+                                photoUrl: _photoCleared ? null : profile?.photoUrl,
                                 size: 96,
                                 showBorder: true,
                                 borderColor: Colors.white,

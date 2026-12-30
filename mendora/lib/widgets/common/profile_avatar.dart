@@ -2,13 +2,14 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 
-/// Displays the user's selected profile picture with a crisp royal-blue
-/// initials avatar fallback when no valid image file is available.
+/// Displays the user's profile picture from local cache or Firebase Storage URL,
+/// falling back cleanly to a royal-blue gradient initials avatar.
 class ProfileAvatar extends StatelessWidget {
   const ProfileAvatar({
     super.key,
     required this.initials,
     this.photoPath,
+    this.photoUrl,
     this.size = 50,
     this.showBorder = false,
     this.borderColor = Colors.white,
@@ -17,6 +18,7 @@ class ProfileAvatar extends StatelessWidget {
 
   final String initials;
   final String? photoPath;
+  final String? photoUrl;
   final double size;
   final bool showBorder;
   final Color borderColor;
@@ -38,14 +40,43 @@ class ProfileAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final file = _resolveValidFile();
+    final url = photoUrl?.trim();
+    final hasUrl = url != null && url.isNotEmpty;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    Widget content;
+    if (file != null) {
+      content = Image.file(
+        file,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _InitialsFallback(
+          initials: initials,
+          size: size,
+        ),
+      );
+    } else if (hasUrl) {
+      content = Image.network(
+        url,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _InitialsFallback(
+          initials: initials,
+          size: size,
+        ),
+      );
+    } else {
+      content = _InitialsFallback(initials: initials, size: size);
+    }
 
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: file == null
+        gradient: (file == null && !hasUrl)
             ? (isDark ? AppColors.heroGradientDark : AppColors.heroGradient)
             : null,
         border: showBorder
@@ -61,20 +92,7 @@ class ProfileAvatar extends StatelessWidget {
               ]
             : null,
       ),
-      child: ClipOval(
-        child: file != null
-            ? Image.file(
-                file,
-                width: size,
-                height: size,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => _InitialsFallback(
-                  initials: initials,
-                  size: size,
-                ),
-              )
-            : _InitialsFallback(initials: initials, size: size),
-      ),
+      child: ClipOval(child: content),
     );
   }
 }

@@ -13,11 +13,13 @@ import '../models/user_profile.dart';
 import '../models/user_role.dart';
 import '../services/auth_service.dart';
 import '../services/comment_service.dart';
+import '../services/firebase_sync_service.dart';
 import '../services/guide_repository.dart';
 import '../services/local_repair_service.dart';
 import '../services/location_service.dart';
 import '../services/notification_service.dart';
 import '../services/recommendation_service.dart';
+import '../services/storage_service.dart';
 import '../services/tutorial_repository.dart';
 import '../services/work_log_service.dart';
 
@@ -32,6 +34,8 @@ class MendoraProvider extends ChangeNotifier {
     CommentService? commentService,
     TutorialRepository? tutorialRepository,
     NotificationService? notificationService,
+    StorageService? storageService,
+    FirebaseSyncService? syncService,
   })  : _guideRepository = guideRepository ?? GuideRepository(),
         _workLogService = workLogService ?? SqliteWorkLogService(),
         _recommendationService =
@@ -43,7 +47,9 @@ class MendoraProvider extends ChangeNotifier {
         _commentService = commentService ?? SqliteCommentService(),
         _tutorialRepository = tutorialRepository ?? TutorialRepository(),
         _notificationService =
-            notificationService ?? InMemoryNotificationService();
+            notificationService ?? InMemoryNotificationService(),
+        _storageService = storageService ?? const NoOpStorageService(),
+        _syncService = syncService ?? const NoOpFirebaseSyncService();
 
   static const String _themeModeKey = 'theme_mode';
   static const String _onboardingKey = 'has_seen_onboarding';
@@ -66,7 +72,11 @@ class MendoraProvider extends ChangeNotifier {
   final CommentService _commentService;
   final TutorialRepository _tutorialRepository;
   final NotificationService _notificationService;
+  final StorageService _storageService;
+  final FirebaseSyncService _syncService;
   StreamSubscription<AppNotification>? _notificationSub;
+  bool _isSyncing = false;
+  DateTime? _lastSyncedAt;
 
   bool _isLoading = true;
   String? _errorMessage;
@@ -118,6 +128,10 @@ class MendoraProvider extends ChangeNotifier {
       _notifications.where((item) => !item.isRead).length;
   bool get isFirebaseMessagingActive =>
       _notificationService.isFirebaseMessagingActive;
+  bool get isCloudSyncActive => _syncService.isCloudSyncActive;
+  bool get isFirebaseStorageActive => _storageService.isFirebaseStorageActive;
+  bool get isSyncing => _isSyncing;
+  DateTime? get lastSyncedAt => _lastSyncedAt;
   String? get fcmDeviceToken => _notificationService.deviceToken;
   bool get notificationsEnabled => _notificationsEnabled;
   bool get tipsTopicSubscribed => _tipsTopicSubscribed;
@@ -491,6 +505,10 @@ class MendoraProvider extends ChangeNotifier {
     if (nextSteps.isEmpty) {
       _activeRepairs.remove(guideId);
       await _workLogService.deleteActiveRepair(guideId);
+      final uid = _userProfile?.uid;
+      if (uid != null && uid.isNotEmpty) {
+        await _syncService.deleteActiveRepair(uid, guideId);
+      }
     } else {
       final updated = ActiveRepair(
         guideId: guideId,
@@ -499,6 +517,10 @@ class MendoraProvider extends ChangeNotifier {
       );
       _activeRepairs[guideId] = updated;
       await _workLogService.saveActiveRepair(updated);
+      final uid = _userProfile?.uid;
+      if (uid != null && uid.isNotEmpty) {
+        await _syncService.syncActiveRepair(uid, updated);
+      }
     }
     notifyListeners();
   }
@@ -506,6 +528,10 @@ class MendoraProvider extends ChangeNotifier {
   Future<void> discardActiveRepair(String guideId) async {
     _activeRepairs.remove(guideId);
     await _workLogService.deleteActiveRepair(guideId);
+    final uid = _userProfile?.uid;
+    if (uid != null && uid.isNotEmpty) {
+      await _syncService.deleteActiveRepair(uid, guideId);
+    }
     notifyListeners();
   }
 
@@ -527,10 +553,17 @@ class MendoraProvider extends ChangeNotifier {
 
     final saved = await _workLogService.insertCompletedWork(work);
     _completedWorks = [saved, ..._completedWorks];
+    final uid = _userProfile?.uid;
+    if (uid != null && uid.isNotEmpty) {
+      await _syncService.syncCompletedWork(uid, saved);
+    }
 
     if (_activeRepairs.containsKey(guide.id)) {
       _activeRepairs.remove(guide.id);
       await _workLogService.deleteActiveRepair(guide.id);
+      if (uid != null && uid.isNotEmpty) {
+        await _syncService.deleteActiveRepair(uid, guide.id);
+      }
     }
     await pushLocalNotification(
       title: 'Repair completed!',
@@ -558,6 +591,10 @@ class MendoraProvider extends ChangeNotifier {
 
     final saved = await _workLogService.insertCompletedWork(work);
     _completedWorks = [saved, ..._completedWorks];
+    final uid = _userProfile?.uid;
+    if (uid != null && uid.isNotEmpty) {
+      await _syncService.syncCompletedWork(uid, saved);
+    }
     notifyListeners();
   }
 
@@ -682,6 +719,11 @@ class MendoraProvider extends ChangeNotifier {
         longitude: place.longitude,
       );
     }).toList();
+    final updated = _localRepairs.firstWhere(
+      (p) => p.id == placeId,
+      orElse: () => _localRepairs.first,
+    );
+    await _syncService.setLocalRepairVerified(placeId, updated.verified);
     notifyListeners();
   }
 
@@ -694,6 +736,7 @@ class MendoraProvider extends ChangeNotifier {
     _userSubmittedRepairs =
         _userSubmittedRepairs.where((place) => place.id != placeId).toList();
     _favoriteLocalRepairIds.remove(placeId);
+    await _syncService.deleteLocalRepair(placeId);
     notifyListeners();
   }
 
@@ -855,22 +898,71 @@ class MendoraProvider extends ChangeNotifier {
   }) async {
     final existing = _userProfile;
     final updated = UserProfile(
+      uid: existing?.uid,
       name: name.trim(),
       email: email.trim().toLowerCase(),
       phone: phone.trim(),
       createdAt: existing?.createdAt ?? DateTime.now(),
       photoPath: clearPhoto ? null : (photoPath ?? existing?.photoPath),
+      photoUrl: clearPhoto ? null : existing?.photoUrl,
       bio: bio.trim(),
       location: location.trim(),
       // Never allow profile edits to escalate privileges.
       role: existing?.role ?? UserRole.user,
     );
-    _userProfile = updated;
+
+    final uid = updated.uid;
+    var finalProfile = updated;
+    if (uid != null && uid.isNotEmpty) {
+      if (clearPhoto) {
+        await _storageService.deleteProfilePhoto(uid);
+      } else if (photoPath != null && photoPath.isNotEmpty) {
+        final uploadedUrl = await _storageService.uploadProfilePhoto(
+          uid: uid,
+          localFilePath: photoPath,
+        );
+        if (uploadedUrl != null) {
+          finalProfile = updated.copyWith(photoUrl: uploadedUrl);
+        }
+      }
+      await _syncService.syncUserProfile(uid, finalProfile);
+    }
+
+    _userProfile = finalProfile;
     await _workLogService.savePreference(
       _userProfileKey,
-      updated.toJsonString(),
+      finalProfile.toJsonString(),
     );
     notifyListeners();
+  }
+
+  /// Syncs all user preferences, favourites, ratings, and learning progress
+  /// to Cloud Firestore when authenticated with Firebase.
+  Future<bool> syncAllToCloud() async {
+    final uid = _userProfile?.uid;
+    if (!_syncService.isCloudSyncActive || uid == null || uid.isEmpty) {
+      return false;
+    }
+    _isSyncing = true;
+    notifyListeners();
+    try {
+      await _syncService.syncUserProfile(uid, _userProfile!);
+      await _syncService.syncPreferences(
+        uid: uid,
+        focusTopics: _focusTopics,
+        bookmarkedGuideIds: _bookmarkedGuideIds,
+        favoriteLocalRepairIds: _favoriteLocalRepairIds,
+        userRatings: _userRatings,
+        completedTutorialIds: _completedTutorialIds,
+        completedLessonKeys: _completedLessonKeys,
+        quizResults: _quizPassedMap,
+      );
+      _lastSyncedAt = DateTime.now();
+      return true;
+    } finally {
+      _isSyncing = false;
+      notifyListeners();
+    }
   }
 
   Future<void> signOut() async {
@@ -927,6 +1019,14 @@ class MendoraProvider extends ChangeNotifier {
     );
     await _notificationService.saveNotification(item);
     _notifications = [item, ..._notifications];
+    if (currentRole.canBroadcastNotifications) {
+      await _syncService.publishBroadcastNotification(
+        id: item.id,
+        title: title,
+        body: body,
+        type: type,
+      );
+    }
     notifyListeners();
   }
 
@@ -1070,6 +1170,7 @@ class MendoraProvider extends ChangeNotifier {
     );
     final saved = await _commentService.insertComment(comment);
     _comments = [saved, ..._comments];
+    await _syncService.syncComment(saved, uid: _userProfile?.uid);
     notifyListeners();
   }
 
@@ -1086,6 +1187,7 @@ class MendoraProvider extends ChangeNotifier {
       _comments[index] = updated;
     }
     await _commentService.updateComment(updated);
+    await _syncService.updateCommentHelpful(updated);
     notifyListeners();
   }
 
@@ -1096,6 +1198,7 @@ class MendoraProvider extends ChangeNotifier {
     }
     _comments = _comments.where((item) => item.id != id).toList();
     await _commentService.deleteComment(id);
+    await _syncService.deleteComment(comment);
     notifyListeners();
   }
 

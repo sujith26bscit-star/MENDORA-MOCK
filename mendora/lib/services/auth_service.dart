@@ -73,11 +73,13 @@ class FirebaseAuthService implements AuthService {
       final role = UserRole.fromClaim(tokenResult.claims?['role']);
       final fallbackName = (user.email ?? email).split('@').first;
       return UserProfile(
+        uid: user.uid,
         name: (user.displayName?.trim().isNotEmpty ?? false)
             ? user.displayName!.trim()
             : fallbackName,
         email: user.email ?? email.trim().toLowerCase(),
         phone: user.phoneNumber ?? '',
+        photoUrl: user.photoURL,
         createdAt: user.metadata.creationTime ?? DateTime.now(),
         role: role,
       );
@@ -117,11 +119,13 @@ class FirebaseAuthService implements AuthService {
 
       final fallbackName = (user.email ?? email).split('@').first;
       return UserProfile(
+        uid: user.uid,
         name: (user.displayName?.trim().isNotEmpty ?? false)
             ? user.displayName!.trim()
             : fallbackName,
         email: user.email ?? email.trim().toLowerCase(),
         phone: user.phoneNumber ?? '',
+        photoUrl: user.photoURL,
         createdAt: user.metadata.creationTime ?? DateTime.now(),
         role: role,
       );
@@ -154,6 +158,7 @@ class FirebaseAuthService implements AuthService {
       }
       await user.updateDisplayName(name.trim());
       return UserProfile(
+        uid: user.uid,
         name: name.trim(),
         email: user.email ?? email.trim().toLowerCase(),
         phone: phone.trim(),
