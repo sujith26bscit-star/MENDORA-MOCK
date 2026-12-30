@@ -12,12 +12,16 @@ class LocalRepairCard extends StatelessWidget {
     required this.category,
     required this.onTap,
     this.compact = false,
+    this.isFavorite = false,
+    this.onToggleFavorite,
   });
 
   final LocalRepairPlace place;
   final RepairCategory? category;
   final VoidCallback onTap;
   final bool compact;
+  final bool isFavorite;
+  final VoidCallback? onToggleFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -100,6 +104,23 @@ class LocalRepairCard extends StatelessWidget {
                         ],
                       ),
                     ),
+                    if (onToggleFavorite != null)
+                      IconButton(
+                        onPressed: onToggleFavorite,
+                        visualDensity: VisualDensity.compact,
+                        tooltip: isFavorite
+                            ? 'Remove from favourites'
+                            : 'Save to favourites',
+                        icon: Icon(
+                          isFavorite
+                              ? Icons.favorite_rounded
+                              : Icons.favorite_border_rounded,
+                          size: 20,
+                          color: isFavorite
+                              ? AppColors.danger
+                              : theme.textTheme.bodySmall?.color,
+                        ),
+                      ),
                   ],
                 ),
                 const SizedBox(height: 10),

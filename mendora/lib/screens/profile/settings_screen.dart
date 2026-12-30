@@ -7,6 +7,7 @@ import '../../providers/mendora_provider.dart';
 import '../../widgets/common/profile_avatar.dart';
 import '../auth/login_screen.dart';
 import '../auth/register_screen.dart';
+import '../favourites/favourites_screen.dart';
 import '../onboarding/onboarding_screen.dart';
 import 'edit_profile_screen.dart';
 
@@ -296,6 +297,34 @@ class SettingsScreen extends StatelessWidget {
           Card(
             child: Column(
               children: [
+                ListTile(
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppColors.danger.withAlpha(20),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(
+                      Icons.favorite_rounded,
+                      color: AppColors.danger,
+                      size: 20,
+                    ),
+                  ),
+                  title: const Text('Saved favourites'),
+                  subtitle: Text(
+                    '${provider.bookmarkedGuideIds.length} guides • '
+                    '${provider.favoriteLocalRepairIds.length} local pros',
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const FavouritesScreen(),
+                      ),
+                    );
+                  },
+                ),
+                const Divider(height: 1),
                 ListTile(
                   leading: Container(
                     padding: const EdgeInsets.all(8),

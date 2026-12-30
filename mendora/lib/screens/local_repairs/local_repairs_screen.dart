@@ -28,9 +28,13 @@ class _LocalRepairsScreenState extends State<LocalRepairsScreen> {
   String _query = '';
   String? _selectedCategoryId;
   bool _openNowOnly = false;
+  bool _savedOnly = false;
 
   bool get _hasActiveFilters =>
-      _query.trim().isNotEmpty || _selectedCategoryId != null || _openNowOnly;
+      _query.trim().isNotEmpty ||
+      _selectedCategoryId != null ||
+      _openNowOnly ||
+      _savedOnly;
 
   void _clearFilters() {
     _searchController.clear();
@@ -38,6 +42,7 @@ class _LocalRepairsScreenState extends State<LocalRepairsScreen> {
       _query = '';
       _selectedCategoryId = null;
       _openNowOnly = false;
+      _savedOnly = false;
     });
   }
 
@@ -114,6 +119,28 @@ class _LocalRepairsScreenState extends State<LocalRepairsScreen> {
                                 size: 19,
                                 color: theme.colorScheme.primary,
                               ),
+                            Consumer<MendoraProvider>(
+                              builder: (_, state, __) {
+                                final fav =
+                                    state.isFavoriteLocalRepair(place.id);
+                                return IconButton(
+                                  visualDensity: VisualDensity.compact,
+                                  tooltip: fav
+                                      ? 'Remove from favourites'
+                                      : 'Save to favourites',
+                                  onPressed: () =>
+                                      state.toggleFavoriteLocalRepair(place.id),
+                                  icon: Icon(
+                                    fav
+                                        ? Icons.favorite_rounded
+                                        : Icons.favorite_border_rounded,
+                                    color: fav
+                                        ? AppColors.danger
+                                        : theme.textTheme.bodySmall?.color,
+                                  ),
+                                );
+                              },
+                            ),
                           ],
                         ),
                         Text(
@@ -245,11 +272,16 @@ class _LocalRepairsScreenState extends State<LocalRepairsScreen> {
     final provider = context.watch<MendoraProvider>();
     final isLive = provider.isLocalRepairsFromFirebase;
 
-    final filtered = provider.filterLocalRepairs(
+    final baseFiltered = provider.filterLocalRepairs(
       query: _query,
       categoryId: _selectedCategoryId,
       openNowOnly: _openNowOnly,
     );
+    final filtered = _savedOnly
+        ? baseFiltered
+            .where((place) => provider.isFavoriteLocalRepair(place.id))
+            .toList()
+        : baseFiltered;
 
     final activeCategoryIds =
         provider.localRepairs.map((place) => place.categoryId).toSet();
@@ -370,6 +402,15 @@ class _LocalRepairsScreenState extends State<LocalRepairsScreen> {
                         selected: _openNowOnly,
                         onSelected: (selected) =>
                             setState(() => _openNowOnly = selected),
+                      ),
+                      const SizedBox(width: 8),
+                      FilterChip(
+                        label: Text(
+                          'Saved (${provider.favoriteLocalRepairIds.length})',
+                        ),
+                        selected: _savedOnly,
+                        onSelected: (selected) =>
+                            setState(() => _savedOnly = selected),
                       ),
                     ],
                   ),
@@ -553,6 +594,10 @@ class _LocalRepairsScreenState extends State<LocalRepairsScreen> {
                               return LocalRepairCard(
                                 place: place,
                                 category: category,
+                                isFavorite:
+                                    provider.isFavoriteLocalRepair(place.id),
+                                onToggleFavorite: () => provider
+                                    .toggleFavoriteLocalRepair(place.id),
                                 onTap: () => _showPlaceDetails(
                                   context,
                                   place,

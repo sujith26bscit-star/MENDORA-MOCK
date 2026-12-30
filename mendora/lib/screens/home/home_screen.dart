@@ -16,6 +16,7 @@ import '../../widgets/common/profile_avatar.dart';
 import '../../widgets/common/section_header.dart';
 import '../../widgets/guide_card.dart';
 import '../../widgets/local_repair_card.dart';
+import '../favourites/favourites_screen.dart';
 import '../guide_detail/guide_detail_screen.dart';
 import '../local_repairs/local_repairs_screen.dart';
 import '../local_repairs/submit_recommendation_screen.dart';
@@ -160,6 +161,25 @@ class _HomeScreenState extends State<HomeScreen> {
                         ],
                       ),
                     ),
+                    IconButton(
+                      tooltip: 'Saved favourites',
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const FavouritesScreen(),
+                          ),
+                        );
+                      },
+                      icon: Badge.count(
+                        count: provider.totalFavoritesCount,
+                        isLabelVisible: provider.totalFavoritesCount > 0,
+                        child: Icon(
+                          Icons.favorite_border_rounded,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
                     if (profile != null)
                       GestureDetector(
                         onTap: () {
@@ -383,6 +403,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                   place: place,
                                   category:
                                       provider.categoryById(place.categoryId),
+                                  isFavorite:
+                                      provider.isFavoriteLocalRepair(place.id),
+                                  onToggleFavorite: () => provider
+                                      .toggleFavoriteLocalRepair(place.id),
                                   onTap: () {
                                     Navigator.of(context).push(
                                       MaterialPageRoute<void>(
@@ -692,6 +716,10 @@ class _HomeScreenState extends State<HomeScreen> {
                             place: place,
                             category: category,
                             compact: true,
+                            isFavorite:
+                                provider.isFavoriteLocalRepair(place.id),
+                            onToggleFavorite: () =>
+                                provider.toggleFavoriteLocalRepair(place.id),
                             onTap: () {
                               Navigator.of(context).push(
                                 MaterialPageRoute<void>(

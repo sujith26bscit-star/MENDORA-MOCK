@@ -34,6 +34,7 @@ class MendoraProvider extends ChangeNotifier {
   static const String _onboardingKey = 'has_seen_onboarding';
   static const String _userProfileKey = 'user_profile';
   static const String _userLocalRepairsKey = 'user_submitted_local_repairs';
+  static const String _favoriteLocalRepairsKey = 'favorite_local_repair_ids';
 
   final GuideRepository _guideRepository;
   final WorkLogService _workLogService;
@@ -50,6 +51,7 @@ class MendoraProvider extends ChangeNotifier {
   final Map<String, ActiveRepair> _activeRepairs = {};
   List<CompletedWork> _completedWorks = [];
   final Set<String> _bookmarkedGuideIds = {};
+  final Set<String> _favoriteLocalRepairIds = {};
   final Set<String> _focusTopics = {};
   ThemeMode _themeMode = ThemeMode.system;
   bool _hasSeenOnboarding = false;
@@ -70,6 +72,16 @@ class MendoraProvider extends ChangeNotifier {
   List<RepairGuide> get guides => _guides;
   List<CompletedWork> get completedWorks => List.unmodifiable(_completedWorks);
   Set<String> get bookmarkedGuideIds => Set.unmodifiable(_bookmarkedGuideIds);
+  Set<String> get favoriteLocalRepairIds =>
+      Set.unmodifiable(_favoriteLocalRepairIds);
+  int get totalFavoritesCount =>
+      _bookmarkedGuideIds.length + _favoriteLocalRepairIds.length;
+  List<RepairGuide> get bookmarkedGuides => _guides
+      .where((guide) => _bookmarkedGuideIds.contains(guide.id))
+      .toList();
+  List<LocalRepairPlace> get favoriteLocalRepairs => _localRepairs
+      .where((place) => _favoriteLocalRepairIds.contains(place.id))
+      .toList();
   Set<String> get focusTopics => Set.unmodifiable(_focusTopics);
   ThemeMode get themeMode => _themeMode;
   bool get hasSeenOnboarding => _hasSeenOnboarding;
@@ -146,6 +158,14 @@ class MendoraProvider extends ChangeNotifier {
       _bookmarkedGuideIds
         ..clear()
         ..addAll(bookmarks);
+
+      final savedFavoritePlaces =
+          await _workLogService.fetchPreference(_favoriteLocalRepairsKey);
+      _favoriteLocalRepairIds.clear();
+      if (savedFavoritePlaces != null && savedFavoritePlaces.isNotEmpty) {
+        final decoded = jsonDecode(savedFavoritePlaces) as List<dynamic>;
+        _favoriteLocalRepairIds.addAll(decoded.map((item) => item.toString()));
+      }
 
       final topics = await _workLogService.fetchFocusTopics();
       _focusTopics
@@ -289,6 +309,23 @@ class MendoraProvider extends ChangeNotifier {
   ActiveRepair? activeRepairFor(String guideId) => _activeRepairs[guideId];
 
   bool isBookmarked(String guideId) => _bookmarkedGuideIds.contains(guideId);
+
+  bool isFavoriteLocalRepair(String placeId) =>
+      _favoriteLocalRepairIds.contains(placeId);
+
+  Future<void> toggleFavoriteLocalRepair(String placeId) async {
+    if (_favoriteLocalRepairIds.contains(placeId)) {
+      _favoriteLocalRepairIds.remove(placeId);
+    } else {
+      _favoriteLocalRepairIds.add(placeId);
+    }
+    final sorted = _favoriteLocalRepairIds.toList()..sort();
+    await _workLogService.savePreference(
+      _favoriteLocalRepairsKey,
+      jsonEncode(sorted),
+    );
+    notifyListeners();
+  }
 
   bool isGuideCompleted(String guideId) =>
       _completedWorks.any((work) => work.guideId == guideId);
