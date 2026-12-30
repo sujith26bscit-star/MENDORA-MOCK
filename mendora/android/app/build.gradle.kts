@@ -22,7 +22,8 @@ android {
 
     defaultConfig {
         applicationId = "com.mendora.app"
-        minSdk = 21
+        // Firebase Auth/Firestore/Messaging/Storage 3.x require API 23+
+        minSdk = 23
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

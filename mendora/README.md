@@ -41,7 +41,7 @@ mendora/
 
 Prerequisites:
 - Flutter SDK `>= 3.27.0` (Dart `>= 3.6.0`)
-- Android Studio / Android SDK (minSdk 21)
+- Android Studio / Android SDK (minSdk 23)
 
 ```powershell
 cd mendora
