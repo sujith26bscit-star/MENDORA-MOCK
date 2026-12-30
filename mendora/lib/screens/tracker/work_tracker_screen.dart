@@ -4,6 +4,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/date_formatter.dart';
+import '../../core/utils/icon_mapper.dart';
 import '../../models/repair_category.dart';
 import '../../providers/mendora_provider.dart';
 import '../../widgets/common/empty_state_view.dart';
@@ -11,6 +12,8 @@ import '../../widgets/common/metric_stat_card.dart';
 import '../../widgets/completed_work_tile.dart';
 import '../../widgets/guide_card.dart';
 import '../guide_detail/guide_detail_screen.dart';
+import '../tutorials/tutorial_detail_screen.dart';
+import '../tutorials/tutorials_screen.dart';
 
 class WorkTrackerScreen extends StatefulWidget {
   const WorkTrackerScreen({super.key});
@@ -69,7 +72,7 @@ class _WorkTrackerScreenState extends State<WorkTrackerScreen> {
             .toList();
 
     return DefaultTabController(
-      length: 2,
+      length: 3,
       child: Scaffold(
         appBar: AppBar(
           title: const Text(AppStrings.trackerTitle),
@@ -80,6 +83,9 @@ class _WorkTrackerScreenState extends State<WorkTrackerScreen> {
               ),
               Tab(
                 text: '${AppStrings.tabCompleted} (${allCompleted.length})',
+              ),
+              Tab(
+                text: 'Learning (${provider.completedTutorialsCount})',
               ),
             ],
           ),
@@ -264,9 +270,330 @@ class _WorkTrackerScreenState extends State<WorkTrackerScreen> {
                   ),
               ],
             ),
+
+            // Learning & Topic Mastery tab
+            _LearningProgressTab(provider: provider),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _LearningProgressTab extends StatelessWidget {
+  const _LearningProgressTab({required this.provider});
+
+  final MendoraProvider provider;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final mastery = provider.topicMasterySummary();
+    final tutorials = provider.tutorials;
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+        AppConstants.spacingMd,
+        AppConstants.spacingMd,
+        AppConstants.spacingMd,
+        96,
+      ),
+      children: [
+        // Skill Rank & Overall Progress Hero Card
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            gradient:
+                isDark ? AppColors.heroGradientDark : AppColors.heroGradient,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withAlpha(isDark ? 65 : 55),
+                blurRadius: 18,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(9),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withAlpha(38),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.workspace_premium_rounded,
+                      color: Colors.white,
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'CURRENT RANK',
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.7,
+                            color: Colors.white.withAlpha(205),
+                          ),
+                        ),
+                        Text(
+                          provider.skillRank,
+                          style: const TextStyle(
+                            fontSize: 21,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    '${(provider.overallProgressRatio * 100).round()}%',
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: provider.overallProgressRatio,
+                  minHeight: 7,
+                  backgroundColor: Colors.white.withAlpha(55),
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: _ProgressMiniMetric(
+                      value:
+                          '${provider.completedTutorialsCount}/${tutorials.length}',
+                      label: 'Tutorials',
+                    ),
+                  ),
+                  Expanded(
+                    child: _ProgressMiniMetric(
+                      value:
+                          '${provider.completedLessonsCount}/${provider.totalLessonsCount}',
+                      label: 'Lessons',
+                    ),
+                  ),
+                  Expanded(
+                    child: _ProgressMiniMetric(
+                      value: '${provider.quizzesPassedCount}',
+                      label: 'Quizzes passed',
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+
+        if (mastery.isNotEmpty) ...[
+          const SizedBox(height: AppConstants.spacingLg),
+          Text('Topic mastery', style: theme.textTheme.titleLarge),
+          const SizedBox(height: 10),
+          ...mastery.map((item) {
+            final color = AppColors.fromHex(item.category.colorHex);
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: theme.colorScheme.outline),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(7),
+                          decoration: BoxDecoration(
+                            color: color.withAlpha(isDark ? 55 : 22),
+                            borderRadius: BorderRadius.circular(9),
+                          ),
+                          child: Icon(
+                            IconMapper.fromName(item.category.icon),
+                            size: 18,
+                            color: isDark ? Colors.white : color,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            item.category.name,
+                            style: theme.textTheme.titleSmall,
+                          ),
+                        ),
+                        if (item.tutorialDone)
+                          Container(
+                            margin: const EdgeInsets.only(right: 8),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.success.withAlpha(22),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: const Text(
+                              'Tutorial ✓',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.success,
+                              ),
+                            ),
+                          ),
+                        Text(
+                          '${item.guidesDone}/${item.guidesTotal}',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: theme.colorScheme.primary,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: LinearProgressIndicator(
+                        value: item.ratio,
+                        minHeight: 6,
+                        backgroundColor: theme.colorScheme.primaryContainer,
+                        color: item.ratio >= 1.0 ? AppColors.success : color,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }),
+        ],
+
+        const SizedBox(height: AppConstants.spacingMd),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text('Learning tutorials', style: theme.textTheme.titleLarge),
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const TutorialsScreen(),
+                  ),
+                );
+              },
+              child: const Text('Explore all'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        if (tutorials.isEmpty)
+          const EmptyStateView(
+            icon: Icons.school_outlined,
+            title: 'No tutorials available',
+            message: 'Open the Learning Hub to start building repair skills.',
+          )
+        else
+          ...tutorials.map((tutorial) {
+            final lp = provider.lessonProgressFor(tutorial);
+            final done = provider.isTutorialCompleted(tutorial.id);
+            final quizOk = provider.didPassQuiz(tutorial.id);
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Card(
+                clipBehavior: Clip.antiAlias,
+                child: ListTile(
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            TutorialDetailScreen(tutorial: tutorial),
+                      ),
+                    );
+                  },
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: (done
+                              ? AppColors.success
+                              : theme.colorScheme.primary)
+                          .withAlpha(24),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      done ? Icons.check_circle_rounded : Icons.school_outlined,
+                      color: done
+                          ? AppColors.success
+                          : theme.colorScheme.primary,
+                      size: 20,
+                    ),
+                  ),
+                  title: Text(
+                    tutorial.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: Text(
+                    '${lp.done}/${lp.total} lessons'
+                    '${quizOk ? ' • Quiz passed' : ''}',
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                ),
+              ),
+            );
+          }),
+      ],
+    );
+  }
+}
+
+class _ProgressMiniMetric extends StatelessWidget {
+  const _ProgressMiniMetric({required this.value, required this.label});
+
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+            color: Colors.white,
+          ),
+        ),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            color: Colors.white.withAlpha(210),
+          ),
+        ),
+      ],
     );
   }
 }

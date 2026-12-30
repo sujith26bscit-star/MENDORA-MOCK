@@ -191,21 +191,27 @@ class _TutorialsScreenState extends State<TutorialsScreen> {
             )
           else
             ...filtered.map(
-              (tutorial) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _TutorialCard(
-                  tutorial: tutorial,
-                  isCompleted: provider.isTutorialCompleted(tutorial.id),
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) =>
-                            TutorialDetailScreen(tutorial: tutorial),
-                      ),
-                    );
-                  },
-                ),
-              ),
+              (tutorial) {
+                final lp = provider.lessonProgressFor(tutorial);
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _TutorialCard(
+                    tutorial: tutorial,
+                    isCompleted: provider.isTutorialCompleted(tutorial.id),
+                    lessonsDone: lp.done,
+                    lessonRatio: lp.ratio,
+                    quizPassed: provider.didPassQuiz(tutorial.id),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              TutorialDetailScreen(tutorial: tutorial),
+                        ),
+                      );
+                    },
+                  ),
+                );
+              },
             ),
         ],
       ),
@@ -217,11 +223,17 @@ class _TutorialCard extends StatelessWidget {
   const _TutorialCard({
     required this.tutorial,
     required this.isCompleted,
+    required this.lessonsDone,
+    required this.lessonRatio,
+    required this.quizPassed,
     required this.onTap,
   });
 
   final RepairTutorial tutorial;
   final bool isCompleted;
+  final int lessonsDone;
+  final double lessonRatio;
+  final bool quizPassed;
   final VoidCallback onTap;
 
   @override
@@ -362,8 +374,45 @@ class _TutorialCard extends StatelessWidget {
                             '${tutorial.lessons.length} lessons • Quiz',
                             style: theme.textTheme.bodySmall,
                           ),
+                          if (quizPassed) ...[
+                            const Spacer(),
+                            Text(
+                              'Quiz ✓',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: AppColors.success,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
                         ],
                       ),
+                      if (lessonsDone > 0 && !isCompleted) ...[
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: LinearProgressIndicator(
+                                  value: lessonRatio,
+                                  minHeight: 6,
+                                  backgroundColor:
+                                      theme.colorScheme.primaryContainer,
+                                  color: theme.colorScheme.primary,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              '$lessonsDone/${tutorial.lessons.length}',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.primary,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),

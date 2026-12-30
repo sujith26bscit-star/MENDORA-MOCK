@@ -29,6 +29,8 @@ class _TutorialDetailScreenState extends State<TutorialDetailScreen> {
     final provider = context.watch<MendoraProvider>();
     final tutorial = widget.tutorial;
     final isCompleted = provider.isTutorialCompleted(tutorial.id);
+    final lessonProgress = provider.lessonProgressFor(tutorial);
+    final quizPassed = provider.didPassQuiz(tutorial.id);
     final relatedGuides = provider.guidesForCategory(tutorial.categoryId);
 
     final answeredCorrectly =
@@ -123,6 +125,32 @@ class _TutorialDetailScreenState extends State<TutorialDetailScreen> {
                     height: 1.4,
                   ),
                 ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: LinearProgressIndicator(
+                          value: lessonProgress.ratio,
+                          minHeight: 7,
+                          backgroundColor: Colors.white.withAlpha(55),
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      '${lessonProgress.done}/${lessonProgress.total} lessons'
+                      '${quizPassed ? ' • Quiz ✓' : ''}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -175,123 +203,154 @@ class _TutorialDetailScreenState extends State<TutorialDetailScreen> {
           const SizedBox(height: 10),
 
           ...tutorial.lessons.map(
-            (lesson) => Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Container(
-                padding: const EdgeInsets.all(AppConstants.spacingMd),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surface,
+            (lesson) {
+              final lessonDone =
+                  provider.isLessonCompleted(tutorial.id, lesson.order);
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: InkWell(
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: theme.colorScheme.outline),
-                  boxShadow: isDark ? null : AppColors.cardShadowLight,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+                  onTap: () =>
+                      provider.toggleLessonCompleted(tutorial, lesson.order),
+                  child: Container(
+                    padding: const EdgeInsets.all(AppConstants.spacingMd),
+                    decoration: BoxDecoration(
+                      color: lessonDone
+                          ? AppColors.success.withAlpha(isDark ? 24 : 10)
+                          : theme.colorScheme.surface,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: lessonDone
+                            ? AppColors.success.withAlpha(140)
+                            : theme.colorScheme.outline,
+                      ),
+                      boxShadow: (isDark || lessonDone)
+                          ? null
+                          : AppColors.cardShadowLight,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Container(
-                          width: 28,
-                          height: 28,
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.primaryContainer,
-                            shape: BoxShape.circle,
+                        Row(
+                          children: [
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 180),
+                              width: 28,
+                              height: 28,
+                              decoration: BoxDecoration(
+                                color: lessonDone
+                                    ? AppColors.success
+                                    : theme.colorScheme.primaryContainer,
+                                shape: BoxShape.circle,
+                              ),
+                              alignment: Alignment.center,
+                              child: lessonDone
+                                  ? const Icon(
+                                      Icons.check_rounded,
+                                      size: 16,
+                                      color: Colors.white,
+                                    )
+                                  : Text(
+                                      '${lesson.order}',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w800,
+                                        color: theme.colorScheme.primary,
+                                      ),
+                                    ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                lesson.title,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  decoration: lessonDone
+                                      ? TextDecoration.lineThrough
+                                      : null,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          lesson.content,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurface,
+                            height: 1.5,
                           ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            '${lesson.order}',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w800,
-                              color: theme.colorScheme.primary,
+                        ),
+                        if (lesson.keyTakeaway != null &&
+                            lesson.keyTakeaway!.isNotEmpty) ...[
+                          const SizedBox(height: 10),
+                          Container(
+                            padding: const EdgeInsets.all(11),
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.primaryContainer
+                                  .withAlpha(isDark ? 150 : 190),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Icon(
+                                  Icons.tips_and_updates_outlined,
+                                  size: 16,
+                                  color: theme.colorScheme.primary,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    lesson.keyTakeaway!,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color:
+                                          theme.colorScheme.onPrimaryContainer,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            lesson.title,
-                            style: theme.textTheme.titleMedium,
+                        ],
+                        if (lesson.warning != null &&
+                            lesson.warning!.isNotEmpty) ...[
+                          const SizedBox(height: 10),
+                          Container(
+                            padding: const EdgeInsets.all(11),
+                            decoration: BoxDecoration(
+                              color: AppColors.warning.withAlpha(24),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: AppColors.warning.withAlpha(90),
+                              ),
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Icon(
+                                  Icons.health_and_safety_outlined,
+                                  size: 16,
+                                  color: AppColors.warning,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    lesson.warning!,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: theme.colorScheme.onSurface,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
-                    const SizedBox(height: 10),
-                    Text(
-                      lesson.content,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurface,
-                        height: 1.5,
-                      ),
-                    ),
-                    if (lesson.keyTakeaway != null &&
-                        lesson.keyTakeaway!.isNotEmpty) ...[
-                      const SizedBox(height: 10),
-                      Container(
-                        padding: const EdgeInsets.all(11),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.primaryContainer
-                              .withAlpha(isDark ? 150 : 190),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Icon(
-                              Icons.tips_and_updates_outlined,
-                              size: 16,
-                              color: theme.colorScheme.primary,
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                lesson.keyTakeaway!,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: theme.colorScheme.onPrimaryContainer,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                    if (lesson.warning != null &&
-                        lesson.warning!.isNotEmpty) ...[
-                      const SizedBox(height: 10),
-                      Container(
-                        padding: const EdgeInsets.all(11),
-                        decoration: BoxDecoration(
-                          color: AppColors.warning.withAlpha(24),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: AppColors.warning.withAlpha(90),
-                          ),
-                        ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Icon(
-                              Icons.health_and_safety_outlined,
-                              size: 16,
-                              color: AppColors.warning,
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                lesson.warning!,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: theme.colorScheme.onSurface,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ],
+                  ),
                 ),
-              ),
-            ),
+              );
+            },
           ),
 
           if (tutorial.quizQuestion.isNotEmpty &&
@@ -341,8 +400,13 @@ class _TutorialDetailScreenState extends State<TutorialDetailScreen> {
                       padding: const EdgeInsets.only(bottom: 8),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(12),
-                        onTap: () =>
-                            setState(() => _selectedOptionIndex = index),
+                        onTap: () {
+                          setState(() => _selectedOptionIndex = index);
+                          provider.recordQuizResult(
+                            tutorial.id,
+                            index == tutorial.correctOptionIndex,
+                          );
+                        },
                         child: Container(
                           width: double.infinity,
                           padding: const EdgeInsets.symmetric(

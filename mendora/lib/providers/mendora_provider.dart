@@ -45,6 +45,8 @@ class MendoraProvider extends ChangeNotifier {
   static const String _favoriteLocalRepairsKey = 'favorite_local_repair_ids';
   static const String _userRatingsKey = 'user_ratings_json';
   static const String _completedTutorialsKey = 'completed_tutorial_ids';
+  static const String _completedLessonsKey = 'completed_lesson_keys';
+  static const String _quizResultsKey = 'tutorial_quiz_results';
 
   final GuideRepository _guideRepository;
   final WorkLogService _workLogService;
@@ -62,6 +64,8 @@ class MendoraProvider extends ChangeNotifier {
   List<RepairGuide> _guides = const [];
   List<RepairTutorial> _tutorials = const [];
   final Set<String> _completedTutorialIds = {};
+  final Set<String> _completedLessonKeys = {};
+  final Map<String, bool> _quizPassedMap = {};
   final Map<String, ActiveRepair> _activeRepairs = {};
   List<CompletedWork> _completedWorks = [];
   final Set<String> _bookmarkedGuideIds = {};
@@ -90,6 +94,39 @@ class MendoraProvider extends ChangeNotifier {
   Set<String> get completedTutorialIds =>
       Set.unmodifiable(_completedTutorialIds);
   int get completedTutorialsCount => _completedTutorialIds.length;
+  int get completedLessonsCount => _completedLessonKeys.length;
+  int get totalLessonsCount =>
+      _tutorials.fold<int>(0, (sum, t) => sum + t.lessons.length);
+  int get quizzesPassedCount =>
+      _quizPassedMap.values.where((passed) => passed).length;
+
+  double get overallProgressRatio {
+    final total = _guides.length + _tutorials.length;
+    if (total == 0) {
+      return 0;
+    }
+    final uniqueCompletedGuides = _completedWorks
+        .map((w) => w.guideId)
+        .whereType<String>()
+        .toSet()
+        .length;
+    final done = uniqueCompletedGuides + _completedTutorialIds.length;
+    return (done / total).clamp(0.0, 1.0);
+  }
+
+  String get skillRank {
+    final score = completedCount + completedTutorialsCount * 2;
+    if (score >= 16) {
+      return 'Master Mender';
+    }
+    if (score >= 8) {
+      return 'Handy Pro';
+    }
+    if (score >= 3) {
+      return 'Apprentice';
+    }
+    return 'New Fixer';
+  }
   List<CompletedWork> get completedWorks => List.unmodifiable(_completedWorks);
   Set<String> get bookmarkedGuideIds => Set.unmodifiable(_bookmarkedGuideIds);
   Set<String> get favoriteLocalRepairIds =>
@@ -234,6 +271,26 @@ class MendoraProvider extends ChangeNotifier {
       if (savedTutorials != null && savedTutorials.isNotEmpty) {
         final decoded = jsonDecode(savedTutorials) as List<dynamic>;
         _completedTutorialIds.addAll(decoded.map((item) => item.toString()));
+      }
+
+      final savedLessons =
+          await _workLogService.fetchPreference(_completedLessonsKey);
+      _completedLessonKeys.clear();
+      if (savedLessons != null && savedLessons.isNotEmpty) {
+        final decoded = jsonDecode(savedLessons) as List<dynamic>;
+        _completedLessonKeys.addAll(decoded.map((item) => item.toString()));
+      }
+
+      final savedQuizzes =
+          await _workLogService.fetchPreference(_quizResultsKey);
+      _quizPassedMap.clear();
+      if (savedQuizzes != null && savedQuizzes.isNotEmpty) {
+        final decoded = jsonDecode(savedQuizzes) as Map<String, dynamic>;
+        decoded.forEach((key, value) {
+          if (value is bool) {
+            _quizPassedMap[key] = value;
+          }
+        });
       }
 
       final savedRatings =
@@ -814,18 +871,128 @@ class MendoraProvider extends ChangeNotifier {
   bool isTutorialCompleted(String tutorialId) =>
       _completedTutorialIds.contains(tutorialId);
 
-  Future<void> toggleTutorialCompleted(String tutorialId) async {
-    if (_completedTutorialIds.contains(tutorialId)) {
-      _completedTutorialIds.remove(tutorialId);
+  String _lessonKey(String tutorialId, int lessonOrder) =>
+      '$tutorialId:$lessonOrder';
+
+  bool isLessonCompleted(String tutorialId, int lessonOrder) =>
+      _completedLessonKeys.contains(_lessonKey(tutorialId, lessonOrder));
+
+  ({int done, int total, double ratio}) lessonProgressFor(
+    RepairTutorial tutorial,
+  ) {
+    final total = tutorial.lessons.length;
+    if (total == 0) {
+      return (done: 0, total: 0, ratio: 0);
+    }
+    var done = 0;
+    for (final lesson in tutorial.lessons) {
+      if (isLessonCompleted(tutorial.id, lesson.order)) {
+        done++;
+      }
+    }
+    return (done: done, total: total, ratio: (done / total).clamp(0.0, 1.0));
+  }
+
+  bool didPassQuiz(String tutorialId) => _quizPassedMap[tutorialId] ?? false;
+
+  Future<void> toggleLessonCompleted(
+    RepairTutorial tutorial,
+    int lessonOrder,
+  ) async {
+    final key = _lessonKey(tutorial.id, lessonOrder);
+    if (_completedLessonKeys.contains(key)) {
+      _completedLessonKeys.remove(key);
     } else {
+      _completedLessonKeys.add(key);
+    }
+
+    final sortedLessons = _completedLessonKeys.toList()..sort();
+    await _workLogService.savePreference(
+      _completedLessonsKey,
+      jsonEncode(sortedLessons),
+    );
+
+    final progress = lessonProgressFor(tutorial);
+    if (progress.total > 0 &&
+        progress.done == progress.total &&
+        !_completedTutorialIds.contains(tutorial.id)) {
+      _completedTutorialIds.add(tutorial.id);
+      final sortedTuts = _completedTutorialIds.toList()..sort();
+      await _workLogService.savePreference(
+        _completedTutorialsKey,
+        jsonEncode(sortedTuts),
+      );
+    }
+    notifyListeners();
+  }
+
+  Future<void> recordQuizResult(String tutorialId, bool passed) async {
+    _quizPassedMap[tutorialId] = passed;
+    await _workLogService.savePreference(
+      _quizResultsKey,
+      jsonEncode(_quizPassedMap),
+    );
+    notifyListeners();
+  }
+
+  Future<void> toggleTutorialCompleted(String tutorialId) async {
+    final adding = !_completedTutorialIds.contains(tutorialId);
+    if (adding) {
       _completedTutorialIds.add(tutorialId);
+      // Mark all lessons in this tutorial completed as well for consistent metrics.
+      for (final tutorial in _tutorials) {
+        if (tutorial.id == tutorialId) {
+          for (final lesson in tutorial.lessons) {
+            _completedLessonKeys.add(_lessonKey(tutorialId, lesson.order));
+          }
+          break;
+        }
+      }
+    } else {
+      _completedTutorialIds.remove(tutorialId);
     }
     final sorted = _completedTutorialIds.toList()..sort();
     await _workLogService.savePreference(
       _completedTutorialsKey,
       jsonEncode(sorted),
     );
+    final sortedLessons = _completedLessonKeys.toList()..sort();
+    await _workLogService.savePreference(
+      _completedLessonsKey,
+      jsonEncode(sortedLessons),
+    );
     notifyListeners();
+  }
+
+  List<({RepairCategory category, int guidesDone, int guidesTotal, bool tutorialDone, double ratio})>
+      topicMasterySummary() {
+    final completedGuideIds = _completedWorks
+        .map((item) => item.guideId)
+        .whereType<String>()
+        .toSet();
+
+    return _categories.map((category) {
+      final catGuides = guidesForCategory(category.id);
+      final guidesDone =
+          catGuides.where((g) => completedGuideIds.contains(g.id)).length;
+      final catTutorials =
+          _tutorials.where((t) => t.categoryId == category.id).toList();
+      final tutorialDone = catTutorials.isNotEmpty &&
+          catTutorials.every((t) => isTutorialCompleted(t.id));
+
+      final totalUnits = catGuides.length + catTutorials.length;
+      final doneUnits = guidesDone +
+          catTutorials.where((t) => isTutorialCompleted(t.id)).length;
+      final ratio = totalUnits == 0 ? 0.0 : (doneUnits / totalUnits).clamp(0.0, 1.0);
+
+      return (
+        category: category,
+        guidesDone: guidesDone,
+        guidesTotal: catGuides.length,
+        tutorialDone: tutorialDone,
+        ratio: ratio,
+      );
+    }).toList();
   }
 
   List<LocalRepairPlace> _recomputeDistancesAndSort(

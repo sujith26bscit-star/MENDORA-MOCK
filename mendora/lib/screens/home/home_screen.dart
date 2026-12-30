@@ -638,7 +638,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        '${provider.completedTutorialsCount}/${provider.tutorials.length} completed • Bite-sized lessons & quizzes',
+                                        '${provider.skillRank} • ${provider.completedTutorialsCount}/${provider.tutorials.length} tutorials done',
                                         style:
                                             theme.textTheme.bodySmall?.copyWith(
                                           color: theme
