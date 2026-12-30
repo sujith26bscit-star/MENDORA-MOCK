@@ -8,6 +8,7 @@ import '../../widgets/common/profile_avatar.dart';
 import '../auth/login_screen.dart';
 import '../auth/register_screen.dart';
 import '../favourites/favourites_screen.dart';
+import '../notifications/notifications_screen.dart';
 import '../onboarding/onboarding_screen.dart';
 import 'edit_profile_screen.dart';
 
@@ -289,6 +290,103 @@ class SettingsScreen extends StatelessWidget {
                   );
                 }).toList(),
               ),
+            ),
+          ),
+          const SizedBox(height: AppConstants.spacingLg),
+          Text('Notifications', style: theme.textTheme.titleLarge),
+          const SizedBox(height: 10),
+          Card(
+            child: Column(
+              children: [
+                SwitchListTile(
+                  secondary: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      Icons.notifications_active_outlined,
+                      color: theme.colorScheme.primary,
+                      size: 20,
+                    ),
+                  ),
+                  title: const Text('Push notifications'),
+                  subtitle: Text(
+                    provider.isFirebaseMessagingActive
+                        ? 'Connected to Firebase Cloud Messaging'
+                        : 'Enable alerts (connect Firebase for live push)',
+                  ),
+                  value: provider.notificationsEnabled,
+                  onChanged: (value) async {
+                    final active =
+                        await provider.setNotificationsEnabled(value);
+                    if (!context.mounted) {
+                      return;
+                    }
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          active
+                              ? 'Notifications enabled.'
+                              : (value
+                                  ? 'Notification permission denied.'
+                                  : 'Notifications turned off.'),
+                        ),
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                  },
+                ),
+                const Divider(height: 1),
+                SwitchListTile(
+                  secondary: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      Icons.tips_and_updates_outlined,
+                      color: theme.colorScheme.primary,
+                      size: 20,
+                    ),
+                  ),
+                  title: const Text('Repair tips topic'),
+                  subtitle: const Text(
+                    'Weekly maintenance alerts (mendora_tips)',
+                  ),
+                  value: provider.tipsTopicSubscribed,
+                  onChanged: provider.setTipsTopicSubscribed,
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      Icons.inbox_outlined,
+                      color: theme.colorScheme.primary,
+                      size: 20,
+                    ),
+                  ),
+                  title: const Text('Open notification center'),
+                  subtitle: Text(
+                    '${provider.unreadNotificationsCount} unread alerts',
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const NotificationsScreen(),
+                      ),
+                    );
+                  },
+                ),
+              ],
             ),
           ),
           const SizedBox(height: AppConstants.spacingLg),

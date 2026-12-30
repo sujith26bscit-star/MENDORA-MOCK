@@ -62,13 +62,30 @@ class AppDatabase {
         ''');
 
         await _createCommentsTable(db);
+        await _createNotificationsTable(db);
       },
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
           await _createCommentsTable(db);
         }
+        if (oldVersion < 3) {
+          await _createNotificationsTable(db);
+        }
       },
     );
+  }
+
+  Future<void> _createNotificationsTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS app_notifications (
+        id TEXT PRIMARY KEY,
+        title TEXT NOT NULL,
+        body TEXT NOT NULL,
+        type TEXT NOT NULL DEFAULT 'system',
+        is_read INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL
+      )
+    ''');
   }
 
   Future<void> _createCommentsTable(Database db) async {

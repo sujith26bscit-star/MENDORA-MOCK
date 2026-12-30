@@ -21,6 +21,7 @@ import '../favourites/favourites_screen.dart';
 import '../guide_detail/guide_detail_screen.dart';
 import '../local_repairs/local_repairs_screen.dart';
 import '../local_repairs/submit_recommendation_screen.dart';
+import '../notifications/notifications_screen.dart';
 import '../profile/edit_profile_screen.dart';
 import '../topics/topic_guides_screen.dart';
 import '../tutorials/tutorials_screen.dart';
@@ -164,7 +165,27 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                     IconButton(
+                      tooltip: 'Notifications',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const NotificationsScreen(),
+                          ),
+                        );
+                      },
+                      icon: Badge.count(
+                        count: provider.unreadNotificationsCount,
+                        isLabelVisible: provider.unreadNotificationsCount > 0,
+                        child: Icon(
+                          Icons.notifications_outlined,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                    ),
+                    IconButton(
                       tooltip: 'Saved favourites',
+                      visualDensity: VisualDensity.compact,
                       onPressed: () {
                         Navigator.of(context).push(
                           MaterialPageRoute<void>(

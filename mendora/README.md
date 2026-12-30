@@ -103,4 +103,10 @@ Valid `categoryId` values: `mobile`, `laptop`, `electrical`, `plumbing`, `vehicl
 
 Until Firestore is populated or reachable, Mendora displays bundled sample local pros with a **Sample** badge (automatically switching to **Firebase** once live documents load).
 
+### Real-Time Notifications (Firebase Cloud Messaging)
+
+1. In Firebase Console → **Messaging**, send a test notification or broadcast to topic **`mendora_tips`**.
+2. Android 13+ notification permission (`POST_NOTIFICATIONS`) is already declared in `android/app/src/main/AndroidManifest.xml`.
+3. When Firebase is connected, live messages arrive via `FirebaseMessaging.onMessage` and persist offline in the SQLite `app_notifications` table. You can copy the device **FCM Token** directly from **Notifications**.
+
 > Note: Release builds currently use the debug signing config. Configure a production keystore in `android/app/build.gradle.kts` before publishing.

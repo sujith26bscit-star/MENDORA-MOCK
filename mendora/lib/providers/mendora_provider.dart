@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../models/active_repair.dart';
+import '../models/app_notification.dart';
 import '../models/completed_work.dart';
 import '../models/local_repair_place.dart';
 import '../models/repair_category.dart';
@@ -13,6 +15,7 @@ import '../services/comment_service.dart';
 import '../services/guide_repository.dart';
 import '../services/local_repair_service.dart';
 import '../services/location_service.dart';
+import '../services/notification_service.dart';
 import '../services/recommendation_service.dart';
 import '../services/tutorial_repository.dart';
 import '../services/work_log_service.dart';
@@ -27,6 +30,7 @@ class MendoraProvider extends ChangeNotifier {
     LocationService? locationService,
     CommentService? commentService,
     TutorialRepository? tutorialRepository,
+    NotificationService? notificationService,
   })  : _guideRepository = guideRepository ?? GuideRepository(),
         _workLogService = workLogService ?? SqliteWorkLogService(),
         _recommendationService =
@@ -36,7 +40,9 @@ class MendoraProvider extends ChangeNotifier {
             localRepairService ?? const SampleLocalRepairService(),
         _locationService = locationService ?? const GeolocatorLocationService(),
         _commentService = commentService ?? SqliteCommentService(),
-        _tutorialRepository = tutorialRepository ?? TutorialRepository();
+        _tutorialRepository = tutorialRepository ?? TutorialRepository(),
+        _notificationService =
+            notificationService ?? InMemoryNotificationService();
 
   static const String _themeModeKey = 'theme_mode';
   static const String _onboardingKey = 'has_seen_onboarding';
@@ -47,6 +53,8 @@ class MendoraProvider extends ChangeNotifier {
   static const String _completedTutorialsKey = 'completed_tutorial_ids';
   static const String _completedLessonsKey = 'completed_lesson_keys';
   static const String _quizResultsKey = 'tutorial_quiz_results';
+  static const String _notificationsEnabledKey = 'notifications_enabled';
+  static const String _tipsTopicKey = 'topic_mendora_tips';
 
   final GuideRepository _guideRepository;
   final WorkLogService _workLogService;
@@ -56,6 +64,8 @@ class MendoraProvider extends ChangeNotifier {
   final LocationService _locationService;
   final CommentService _commentService;
   final TutorialRepository _tutorialRepository;
+  final NotificationService _notificationService;
+  StreamSubscription<AppNotification>? _notificationSub;
 
   bool _isLoading = true;
   String? _errorMessage;
@@ -66,6 +76,9 @@ class MendoraProvider extends ChangeNotifier {
   final Set<String> _completedTutorialIds = {};
   final Set<String> _completedLessonKeys = {};
   final Map<String, bool> _quizPassedMap = {};
+  List<AppNotification> _notifications = [];
+  bool _notificationsEnabled = true;
+  bool _tipsTopicSubscribed = true;
   final Map<String, ActiveRepair> _activeRepairs = {};
   List<CompletedWork> _completedWorks = [];
   final Set<String> _bookmarkedGuideIds = {};
@@ -99,6 +112,14 @@ class MendoraProvider extends ChangeNotifier {
       _tutorials.fold<int>(0, (sum, t) => sum + t.lessons.length);
   int get quizzesPassedCount =>
       _quizPassedMap.values.where((passed) => passed).length;
+  List<AppNotification> get notifications => List.unmodifiable(_notifications);
+  int get unreadNotificationsCount =>
+      _notifications.where((item) => !item.isRead).length;
+  bool get isFirebaseMessagingActive =>
+      _notificationService.isFirebaseMessagingActive;
+  String? get fcmDeviceToken => _notificationService.deviceToken;
+  bool get notificationsEnabled => _notificationsEnabled;
+  bool get tipsTopicSubscribed => _tipsTopicSubscribed;
 
   double get overallProgressRatio {
     final total = _guides.length + _tutorials.length;
@@ -292,6 +313,24 @@ class MendoraProvider extends ChangeNotifier {
           }
         });
       }
+
+      final notifPref =
+          await _workLogService.fetchPreference(_notificationsEnabledKey);
+      _notificationsEnabled = notifPref != 'false';
+      final tipsPref = await _workLogService.fetchPreference(_tipsTopicKey);
+      _tipsTopicSubscribed = tipsPref != 'false';
+
+      await _notificationService.initialize();
+      _notifications = await _notificationService.fetchStoredNotifications();
+      await _notificationSub?.cancel();
+      _notificationSub =
+          _notificationService.onMessageReceived.listen((notification) {
+        _notifications = [
+          notification,
+          ..._notifications.where((item) => item.id != notification.id),
+        ];
+        notifyListeners();
+      });
 
       final savedRatings =
           await _workLogService.fetchPreference(_userRatingsKey);
@@ -489,6 +528,11 @@ class MendoraProvider extends ChangeNotifier {
       _activeRepairs.remove(guide.id);
       await _workLogService.deleteActiveRepair(guide.id);
     }
+    await pushLocalNotification(
+      title: 'Repair completed!',
+      body: 'Logged "${guide.title}" (~\$${estimatedSavings.round()} saved).',
+      type: NotificationType.milestone,
+    );
     notifyListeners();
   }
 
@@ -664,6 +708,83 @@ class MendoraProvider extends ChangeNotifier {
     _completedWorks = [];
     await _workLogService.clearWorkHistory();
     notifyListeners();
+  }
+
+  Future<bool> setNotificationsEnabled(bool enabled) async {
+    if (enabled) {
+      final granted = await _notificationService.requestPermission();
+      _notificationsEnabled = granted;
+    } else {
+      _notificationsEnabled = false;
+    }
+    await _workLogService.savePreference(
+      _notificationsEnabledKey,
+      _notificationsEnabled ? 'true' : 'false',
+    );
+    notifyListeners();
+    return _notificationsEnabled;
+  }
+
+  Future<void> setTipsTopicSubscribed(bool subscribed) async {
+    _tipsTopicSubscribed = subscribed;
+    await _notificationService.setTopicSubscribed('mendora_tips', subscribed);
+    await _workLogService.savePreference(
+      _tipsTopicKey,
+      subscribed ? 'true' : 'false',
+    );
+    notifyListeners();
+  }
+
+  Future<void> pushLocalNotification({
+    required String title,
+    required String body,
+    String type = NotificationType.system,
+  }) async {
+    final item = AppNotification(
+      id: 'local-${DateTime.now().microsecondsSinceEpoch}',
+      title: title,
+      body: body,
+      type: type,
+      createdAt: DateTime.now(),
+      isRead: false,
+    );
+    await _notificationService.saveNotification(item);
+    _notifications = [item, ..._notifications];
+    notifyListeners();
+  }
+
+  Future<void> markNotificationRead(String id) async {
+    final index = _notifications.indexWhere((item) => item.id == id);
+    if (index >= 0 && !_notifications[index].isRead) {
+      _notifications[index] = _notifications[index].copyWith(isRead: true);
+      await _notificationService.markAsRead(id);
+      notifyListeners();
+    }
+  }
+
+  Future<void> markAllNotificationsRead() async {
+    _notifications =
+        _notifications.map((item) => item.copyWith(isRead: true)).toList();
+    await _notificationService.markAllAsRead();
+    notifyListeners();
+  }
+
+  Future<void> deleteNotification(String id) async {
+    _notifications = _notifications.where((item) => item.id != id).toList();
+    await _notificationService.deleteNotification(id);
+    notifyListeners();
+  }
+
+  Future<void> clearNotifications() async {
+    _notifications = [];
+    await _notificationService.clearAll();
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _notificationSub?.cancel();
+    super.dispose();
   }
 
   Future<void> refreshLocalRepairs({String? categoryId}) async {
