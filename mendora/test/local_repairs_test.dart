@@ -57,6 +57,14 @@ class _FakeFirestoreRepairService implements LocalRepairService {
       ],
     );
   }
+
+  @override
+  Future<SubmitLocalRepairResult> submitLocalRepair(
+    LocalRepairPlace place, {
+    String? submittedBy,
+  }) async {
+    return SubmitLocalRepairResult(place: place, savedToFirebase: true);
+  }
 }
 
 void main() {

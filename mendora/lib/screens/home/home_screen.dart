@@ -17,6 +17,7 @@ import '../../widgets/guide_card.dart';
 import '../../widgets/local_repair_card.dart';
 import '../guide_detail/guide_detail_screen.dart';
 import '../local_repairs/local_repairs_screen.dart';
+import '../local_repairs/submit_recommendation_screen.dart';
 import '../profile/edit_profile_screen.dart';
 import '../topics/topic_guides_screen.dart';
 
@@ -483,6 +484,23 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                               ),
                             ],
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Add recommendation',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    const SubmitRecommendationScreen(),
+                              ),
+                            );
+                          },
+                          icon: Icon(
+                            Icons.add_circle_outline_rounded,
+                            color: theme.colorScheme.primary,
+                            size: 20,
                           ),
                         ),
                         TextButton(

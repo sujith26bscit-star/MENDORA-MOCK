@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../models/active_repair.dart';
 import '../models/completed_work.dart';
@@ -29,6 +30,7 @@ class MendoraProvider extends ChangeNotifier {
   static const String _themeModeKey = 'theme_mode';
   static const String _onboardingKey = 'has_seen_onboarding';
   static const String _userProfileKey = 'user_profile';
+  static const String _userLocalRepairsKey = 'user_submitted_local_repairs';
 
   final GuideRepository _guideRepository;
   final WorkLogService _workLogService;
@@ -49,6 +51,7 @@ class MendoraProvider extends ChangeNotifier {
   bool _hasSeenOnboarding = false;
   UserProfile? _userProfile;
   List<LocalRepairPlace> _localRepairs = const [];
+  List<LocalRepairPlace> _userSubmittedRepairs = [];
   bool _isLocalRepairsLoading = false;
   bool _isLocalRepairsFromFirebase = false;
   String? _localRepairsNotice;
@@ -150,6 +153,22 @@ class MendoraProvider extends ChangeNotifier {
         _userProfile = UserProfile.fromJsonString(savedProfile);
       } else {
         _userProfile = null;
+      }
+
+      final savedSubmitted =
+          await _workLogService.fetchPreference(_userLocalRepairsKey);
+      if (savedSubmitted != null && savedSubmitted.isNotEmpty) {
+        final decoded = jsonDecode(savedSubmitted) as List<dynamic>;
+        _userSubmittedRepairs = decoded
+            .map(
+              (item) => LocalRepairPlace.fromMap(
+                (item as Map<String, dynamic>)['id'] as String? ?? 'local',
+                item,
+              ),
+            )
+            .toList();
+      } else {
+        _userSubmittedRepairs = [];
       }
 
       await refreshLocalRepairs();
@@ -444,7 +463,12 @@ class MendoraProvider extends ChangeNotifier {
         categoryId: categoryId,
         city: _userProfile?.location,
       );
-      _localRepairs = result.places;
+      final remoteIds = result.places.map((p) => p.id).toSet();
+      final localOnly = _userSubmittedRepairs
+          .where((p) => !remoteIds.contains(p.id))
+          .where((p) => categoryId == null || p.categoryId == categoryId)
+          .toList();
+      _localRepairs = [...localOnly, ...result.places];
       _isLocalRepairsFromFirebase = result.isFromFirebase;
       _localRepairsNotice = result.fallbackReason;
     } catch (_) {
@@ -453,6 +477,35 @@ class MendoraProvider extends ChangeNotifier {
       _isLocalRepairsLoading = false;
       notifyListeners();
     }
+  }
+
+  Future<SubmitLocalRepairResult> submitLocalRepair(
+    LocalRepairPlace place,
+  ) async {
+    final result = await _localRepairService.submitLocalRepair(
+      place,
+      submittedBy: _userProfile?.email ?? _userProfile?.name,
+    );
+
+    final savedPlace = result.place;
+    _userSubmittedRepairs = [
+      savedPlace,
+      ..._userSubmittedRepairs.where((item) => item.id != savedPlace.id),
+    ];
+    _localRepairs = [
+      savedPlace,
+      ..._localRepairs.where((item) => item.id != savedPlace.id),
+    ];
+
+    final serialized = _userSubmittedRepairs
+        .map((item) => <String, dynamic>{'id': item.id, ...item.toMap()})
+        .toList();
+    await _workLogService.savePreference(
+      _userLocalRepairsKey,
+      jsonEncode(serialized),
+    );
+    notifyListeners();
+    return result;
   }
 
   ThemeMode _parseThemeMode(String? raw) {

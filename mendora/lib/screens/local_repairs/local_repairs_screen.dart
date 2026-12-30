@@ -9,6 +9,7 @@ import '../../models/repair_category.dart';
 import '../../providers/mendora_provider.dart';
 import '../../widgets/common/empty_state_view.dart';
 import '../../widgets/local_repair_card.dart';
+import 'submit_recommendation_screen.dart';
 
 class LocalRepairsScreen extends StatefulWidget {
   const LocalRepairsScreen({
@@ -288,6 +289,19 @@ class _LocalRepairsScreenState extends State<LocalRepairsScreen> {
             ),
           ),
         ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => SubmitRecommendationScreen(
+                initialCategoryId: _selectedCategoryId,
+              ),
+            ),
+          );
+        },
+        icon: const Icon(Icons.add_rounded),
+        label: const Text('Recommend'),
       ),
       body: Column(
         children: [

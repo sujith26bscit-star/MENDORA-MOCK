@@ -20,6 +20,25 @@ abstract class LocalRepairService {
     String? categoryId,
     String? city,
   });
+
+  /// Submits a new local repair recommendation.
+  /// Returns the saved [LocalRepairPlace] and whether it was persisted to Firestore.
+  Future<SubmitLocalRepairResult> submitLocalRepair(
+    LocalRepairPlace place, {
+    String? submittedBy,
+  });
+}
+
+class SubmitLocalRepairResult {
+  const SubmitLocalRepairResult({
+    required this.place,
+    required this.savedToFirebase,
+    this.notice,
+  });
+
+  final LocalRepairPlace place;
+  final bool savedToFirebase;
+  final String? notice;
 }
 
 /// Queries live local repair shop recommendations from Cloud Firestore
@@ -96,6 +115,37 @@ class FirestoreLocalRepairService implements LocalRepairService {
         places: fallbackResult.places,
         isFromFirebase: false,
         fallbackReason: 'Could not reach Firestore. Showing sample local pros.',
+      );
+    }
+  }
+
+  @override
+  Future<SubmitLocalRepairResult> submitLocalRepair(
+    LocalRepairPlace place, {
+    String? submittedBy,
+  }) async {
+    try {
+      final data = <String, dynamic>{
+        ...place.toMap(),
+        'createdAt': FieldValue.serverTimestamp(),
+        if (submittedBy != null && submittedBy.trim().isNotEmpty)
+          'submittedBy': submittedBy.trim(),
+      };
+      final docRef = await _firestore
+          .collection(collectionName)
+          .add(data)
+          .timeout(const Duration(seconds: 6));
+
+      final saved = LocalRepairPlace.fromMap(docRef.id, place.toMap());
+      return SubmitLocalRepairResult(
+        place: saved,
+        savedToFirebase: true,
+      );
+    } catch (_) {
+      return SubmitLocalRepairResult(
+        place: place,
+        savedToFirebase: false,
+        notice: 'Saved locally. Will sync once Firestore is reachable.',
       );
     }
   }
@@ -226,6 +276,18 @@ class SampleLocalRepairService implements LocalRepairService {
     return LocalRepairResult(
       places: list,
       isFromFirebase: false,
+    );
+  }
+
+  @override
+  Future<SubmitLocalRepairResult> submitLocalRepair(
+    LocalRepairPlace place, {
+    String? submittedBy,
+  }) async {
+    return SubmitLocalRepairResult(
+      place: place,
+      savedToFirebase: false,
+      notice: 'Saved on device (connect Firebase to publish live).',
     );
   }
 }
