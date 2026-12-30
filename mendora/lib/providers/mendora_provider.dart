@@ -364,6 +364,20 @@ class MendoraProvider extends ChangeNotifier {
     return _authService.sendPasswordResetEmail(email);
   }
 
+  Future<String> verifyPasswordResetCode(String code) {
+    return _authService.verifyPasswordResetCode(code);
+  }
+
+  Future<void> confirmPasswordReset({
+    required String code,
+    required String newPassword,
+  }) {
+    return _authService.confirmPasswordReset(
+      code: code,
+      newPassword: newPassword,
+    );
+  }
+
   Future<void> signOut() async {
     await _authService.signOut();
     _userProfile = null;

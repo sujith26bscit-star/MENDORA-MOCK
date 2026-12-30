@@ -57,6 +57,15 @@ class _FakeAuthService implements AuthService {
   }
 
   @override
+  Future<String> verifyPasswordResetCode(String code) async => 'alex@example.com';
+
+  @override
+  Future<void> confirmPasswordReset({
+    required String code,
+    required String newPassword,
+  }) async {}
+
+  @override
   Future<void> signOut() async {}
 }
 
@@ -138,7 +147,8 @@ void main() {
     expect(find.text('Recommended for you'), findsOneWidget);
   });
 
-  testWidgets('sends password reset email from sheet', (tester) async {
+  testWidgets('opens ForgotPasswordScreen and sends verification email',
+      (tester) async {
     final auth = _FakeAuthService();
     final provider = await buildProvider(auth);
 
@@ -160,13 +170,11 @@ void main() {
     await tester.tap(find.text('Forgot password?'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Send reset link'));
+    expect(find.text('Send Verification Email'), findsOneWidget);
+    await tester.tap(find.text('Send Verification Email'));
     await tester.pumpAndSettle();
 
     expect(auth.lastResetEmail, 'alex@example.com');
-    expect(
-      find.text('Password reset link sent to alex@example.com.'),
-      findsOneWidget,
-    );
+    expect(find.text('Check your inbox'), findsOneWidget);
   });
 }

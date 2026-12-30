@@ -27,6 +27,13 @@ abstract class AuthService {
 
   Future<void> sendPasswordResetEmail(String email);
 
+  Future<String> verifyPasswordResetCode(String code);
+
+  Future<void> confirmPasswordReset({
+    required String code,
+    required String newPassword,
+  });
+
   Future<void> signOut();
 }
 
@@ -118,6 +125,38 @@ class FirebaseAuthService implements AuthService {
   }
 
   @override
+  Future<String> verifyPasswordResetCode(String code) async {
+    try {
+      return await _auth.verifyPasswordResetCode(code.trim());
+    } on FirebaseAuthException catch (error) {
+      throw AuthException(_mapFirebaseError(error));
+    } catch (_) {
+      throw const AuthException(
+        'Could not verify the reset code. Please try again.',
+      );
+    }
+  }
+
+  @override
+  Future<void> confirmPasswordReset({
+    required String code,
+    required String newPassword,
+  }) async {
+    try {
+      await _auth.confirmPasswordReset(
+        code: code.trim(),
+        newPassword: newPassword,
+      );
+    } on FirebaseAuthException catch (error) {
+      throw AuthException(_mapFirebaseError(error));
+    } catch (_) {
+      throw const AuthException(
+        'Could not update your password. Please try again.',
+      );
+    }
+  }
+
+  @override
   Future<void> signOut() async {
     await _auth.signOut();
   }
@@ -142,6 +181,10 @@ class FirebaseAuthService implements AuthService {
         return 'No internet connection. Check your network and try again.';
       case 'operation-not-allowed':
         return 'Email/password sign-in is not enabled in Firebase Console.';
+      case 'expired-action-code':
+        return 'This verification link or code has expired. Request a new one.';
+      case 'invalid-action-code':
+        return 'Invalid verification code. Please check and try again.';
       default:
         return error.message ?? 'Authentication failed. Please try again.';
     }
@@ -186,6 +229,19 @@ class UnconfiguredAuthService implements AuthService {
 
   @override
   Future<void> sendPasswordResetEmail(String email) async {
+    throw const AuthException(_setupMessage);
+  }
+
+  @override
+  Future<String> verifyPasswordResetCode(String code) async {
+    throw const AuthException(_setupMessage);
+  }
+
+  @override
+  Future<void> confirmPasswordReset({
+    required String code,
+    required String newPassword,
+  }) async {
     throw const AuthException(_setupMessage);
   }
 

@@ -7,6 +7,7 @@ import '../../providers/mendora_provider.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/common/mendora_logo.dart';
 import '../main_shell.dart';
+import 'forgot_password_screen.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -126,38 +127,14 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  Future<void> _showForgotPasswordSheet() async {
-    final provider = context.read<MendoraProvider>();
-    final email = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => _ForgotPasswordSheet(
-        initialEmail: _emailController.text.trim(),
+  void _openForgotPassword() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ForgotPasswordScreen(
+          initialEmail: _emailController.text.trim(),
+        ),
       ),
     );
-
-    if (email == null || email.isEmpty || !mounted) {
-      return;
-    }
-
-    try {
-      await provider.sendPasswordResetEmail(email);
-      if (!mounted) {
-        return;
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Password reset link sent to $email.'),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    } on AuthException catch (error) {
-      if (!mounted) {
-        return;
-      }
-      setState(() => _errorMessage = error.message);
-    }
   }
 
   void _openRegister() {
@@ -425,7 +402,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 child: TextButton(
                                   onPressed: _isSubmitting
                                       ? null
-                                      : _showForgotPasswordSheet,
+                                      : _openForgotPassword,
                                   child: const Text('Forgot password?'),
                                 ),
                               ),
@@ -501,99 +478,6 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ForgotPasswordSheet extends StatefulWidget {
-  const _ForgotPasswordSheet({required this.initialEmail});
-
-  final String initialEmail;
-
-  @override
-  State<_ForgotPasswordSheet> createState() => _ForgotPasswordSheetState();
-}
-
-class _ForgotPasswordSheetState extends State<_ForgotPasswordSheet> {
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-  late final TextEditingController _emailController;
-
-  static final RegExp _emailRegex = RegExp(
-    r'^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$',
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    _emailController = TextEditingController(text: widget.initialEmail);
-  }
-
-  @override
-  void dispose() {
-    _emailController.dispose();
-    super.dispose();
-  }
-
-  void _send() {
-    if (!(_formKey.currentState?.validate() ?? false)) {
-      return;
-    }
-    Navigator.of(context).pop(_emailController.text.trim());
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        AppConstants.spacingMd,
-        0,
-        AppConstants.spacingMd,
-        MediaQuery.of(context).viewInsets.bottom + AppConstants.spacingLg,
-      ),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Reset your password',
-              style: theme.textTheme.headlineSmall,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Enter your email address and Firebase will send a reset link.',
-              style: theme.textTheme.bodyMedium,
-            ),
-            const SizedBox(height: AppConstants.spacingMd),
-            TextFormField(
-              controller: _emailController,
-              keyboardType: TextInputType.emailAddress,
-              validator: (value) {
-                final trimmed = value?.trim() ?? '';
-                if (trimmed.isEmpty) {
-                  return 'Please enter your email address';
-                }
-                if (!_emailRegex.hasMatch(trimmed)) {
-                  return 'Enter a valid email address';
-                }
-                return null;
-              },
-              decoration: const InputDecoration(
-                labelText: 'Email address',
-                prefixIcon: Icon(Icons.email_outlined),
-              ),
-            ),
-            const SizedBox(height: AppConstants.spacingMd),
-            FilledButton.icon(
-              onPressed: _send,
-              icon: const Icon(Icons.send_rounded, size: 18),
-              label: const Text('Send reset link'),
-            ),
-          ],
         ),
       ),
     );
