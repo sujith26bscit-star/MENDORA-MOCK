@@ -157,6 +157,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     if (!isSearching) ...[
                       _HeroDashboardCard(
+                        greetingTitle: provider.userProfile == null
+                            ? AppStrings.homeGreetingTitle
+                            : 'Hi ${provider.userProfile!.name.split(' ').first}, ready to fix?',
                         completedCount: provider.completedCount,
                         activeCount: provider.activeCount,
                         estimatedSavings: provider.totalEstimatedSavings,
@@ -367,6 +370,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
 class _HeroDashboardCard extends StatelessWidget {
   const _HeroDashboardCard({
+    required this.greetingTitle,
     required this.completedCount,
     required this.activeCount,
     required this.estimatedSavings,
@@ -374,6 +378,7 @@ class _HeroDashboardCard extends StatelessWidget {
     required this.onOpenTracker,
   });
 
+  final String greetingTitle;
   final int completedCount;
   final int activeCount;
   final double estimatedSavings;
@@ -483,9 +488,9 @@ class _HeroDashboardCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 14),
-                const Text(
-                  AppStrings.homeGreetingTitle,
-                  style: TextStyle(
+                Text(
+                  greetingTitle,
+                  style: const TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.4,

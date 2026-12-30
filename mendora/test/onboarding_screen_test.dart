@@ -78,6 +78,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(provider.hasSeenOnboarding, isTrue);
-    expect(find.text('Recommended for you'), findsOneWidget);
+    expect(find.text('Create your account'), findsOneWidget);
   });
 }

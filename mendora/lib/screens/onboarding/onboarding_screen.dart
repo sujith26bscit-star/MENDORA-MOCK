@@ -5,6 +5,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../providers/mendora_provider.dart';
 import '../../widgets/common/mendora_logo.dart';
+import '../auth/register_screen.dart';
 import '../main_shell.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -44,10 +45,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       return;
     }
 
+    final Widget destination = provider.isRegistered
+        ? const MainShell()
+        : const RegisterScreen();
+
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
         transitionDuration: const Duration(milliseconds: 460),
-        pageBuilder: (_, __, ___) => const MainShell(),
+        pageBuilder: (_, __, ___) => destination,
         transitionsBuilder: (_, animation, __, child) {
           final curved = CurvedAnimation(
             parent: animation,

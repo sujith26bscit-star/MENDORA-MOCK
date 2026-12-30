@@ -3,6 +3,7 @@ import '../models/active_repair.dart';
 import '../models/completed_work.dart';
 import '../models/repair_category.dart';
 import '../models/repair_guide.dart';
+import '../models/user_profile.dart';
 import '../services/guide_repository.dart';
 import '../services/recommendation_service.dart';
 import '../services/work_log_service.dart';
@@ -19,6 +20,7 @@ class MendoraProvider extends ChangeNotifier {
 
   static const String _themeModeKey = 'theme_mode';
   static const String _onboardingKey = 'has_seen_onboarding';
+  static const String _userProfileKey = 'user_profile';
 
   final GuideRepository _guideRepository;
   final WorkLogService _workLogService;
@@ -35,6 +37,7 @@ class MendoraProvider extends ChangeNotifier {
   final Set<String> _focusTopics = {};
   ThemeMode _themeMode = ThemeMode.system;
   bool _hasSeenOnboarding = false;
+  UserProfile? _userProfile;
 
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
@@ -45,6 +48,8 @@ class MendoraProvider extends ChangeNotifier {
   Set<String> get focusTopics => Set.unmodifiable(_focusTopics);
   ThemeMode get themeMode => _themeMode;
   bool get hasSeenOnboarding => _hasSeenOnboarding;
+  UserProfile? get userProfile => _userProfile;
+  bool get isRegistered => _userProfile != null;
 
   List<ActiveRepair> get activeRepairs {
     final items = _activeRepairs.values.toList()
@@ -119,6 +124,14 @@ class MendoraProvider extends ChangeNotifier {
       final seenOnboarding =
           await _workLogService.fetchPreference(_onboardingKey);
       _hasSeenOnboarding = seenOnboarding == 'true';
+
+      final savedProfile =
+          await _workLogService.fetchPreference(_userProfileKey);
+      if (savedProfile != null && savedProfile.isNotEmpty) {
+        _userProfile = UserProfile.fromJsonString(savedProfile);
+      } else {
+        _userProfile = null;
+      }
     } catch (error) {
       _errorMessage = 'Could not load Mendora data: $error';
     } finally {
@@ -297,6 +310,38 @@ class MendoraProvider extends ChangeNotifier {
   Future<void> completeOnboarding() async {
     _hasSeenOnboarding = true;
     await _workLogService.savePreference(_onboardingKey, 'true');
+    notifyListeners();
+  }
+
+  /// Registers the user profile locally on device.
+  ///
+  /// Note: Password is validated on the form and intentionally not persisted
+  /// in plaintext. Connect a backend authentication service or secure token
+  /// vault before shipping production sign-in.
+  Future<void> registerUser({
+    required String name,
+    required String email,
+    required String phone,
+  }) async {
+    final profile = UserProfile(
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      phone: phone.trim(),
+      createdAt: DateTime.now(),
+    );
+    _userProfile = profile;
+    _hasSeenOnboarding = true;
+    await _workLogService.savePreference(_onboardingKey, 'true');
+    await _workLogService.savePreference(
+      _userProfileKey,
+      profile.toJsonString(),
+    );
+    notifyListeners();
+  }
+
+  Future<void> signOut() async {
+    _userProfile = null;
+    await _workLogService.savePreference(_userProfileKey, '');
     notifyListeners();
   }
 
