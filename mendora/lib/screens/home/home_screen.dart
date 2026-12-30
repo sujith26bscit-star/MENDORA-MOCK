@@ -11,9 +11,11 @@ import '../../providers/mendora_provider.dart';
 import '../../widgets/common/difficulty_badge.dart';
 import '../../widgets/common/empty_state_view.dart';
 import '../../widgets/common/mendora_logo.dart';
+import '../../widgets/common/profile_avatar.dart';
 import '../../widgets/common/section_header.dart';
 import '../../widgets/guide_card.dart';
 import '../guide_detail/guide_detail_screen.dart';
+import '../profile/edit_profile_screen.dart';
 import '../topics/topic_guides_screen.dart';
 
 enum _HomeFilter { all, quickFixes, easy, saved }
@@ -137,23 +139,21 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                     if (profile != null)
-                      Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          gradient: isDark
-                              ? AppColors.heroGradientDark
-                              : AppColors.heroGradient,
-                          shape: BoxShape.circle,
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          profile.initials,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                          ),
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const EditProfileScreen(),
+                            ),
+                          );
+                        },
+                        child: ProfileAvatar(
+                          initials: profile.initials,
+                          photoPath: profile.photoPath,
+                          size: 38,
+                          showBorder: true,
+                          borderColor: theme.colorScheme.primaryContainer,
+                          borderWidth: 2,
                         ),
                       )
                     else

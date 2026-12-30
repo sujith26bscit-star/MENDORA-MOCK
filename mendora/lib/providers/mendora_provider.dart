@@ -378,6 +378,33 @@ class MendoraProvider extends ChangeNotifier {
     );
   }
 
+  Future<void> updateUserProfile({
+    required String name,
+    required String email,
+    required String phone,
+    String? photoPath,
+    bool clearPhoto = false,
+    String bio = '',
+    String location = '',
+  }) async {
+    final existing = _userProfile;
+    final updated = UserProfile(
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      phone: phone.trim(),
+      createdAt: existing?.createdAt ?? DateTime.now(),
+      photoPath: clearPhoto ? null : (photoPath ?? existing?.photoPath),
+      bio: bio.trim(),
+      location: location.trim(),
+    );
+    _userProfile = updated;
+    await _workLogService.savePreference(
+      _userProfileKey,
+      updated.toJsonString(),
+    );
+    notifyListeners();
+  }
+
   Future<void> signOut() async {
     await _authService.signOut();
     _userProfile = null;

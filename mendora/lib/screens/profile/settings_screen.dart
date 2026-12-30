@@ -4,9 +4,11 @@ import '../../core/constants/app_constants.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../providers/mendora_provider.dart';
+import '../../widgets/common/profile_avatar.dart';
 import '../auth/login_screen.dart';
 import '../auth/register_screen.dart';
 import '../onboarding/onboarding_screen.dart';
+import 'edit_profile_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -132,71 +134,93 @@ class SettingsScreen extends StatelessWidget {
                       ],
                     ),
                   )
-                : Padding(
-                    padding: const EdgeInsets.all(AppConstants.spacingMd),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 50,
-                          height: 50,
-                          decoration: const BoxDecoration(
-                            gradient: AppColors.heroGradient,
-                            shape: BoxShape.circle,
+                : InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const EditProfileScreen(),
+                        ),
+                      );
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppConstants.spacingMd),
+                      child: Row(
+                        children: [
+                          ProfileAvatar(
+                            initials: profile.initials,
+                            photoPath: profile.photoPath,
+                            size: 54,
                           ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            profile.initials,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white,
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  profile.name,
+                                  style: theme.textTheme.titleMedium,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  profile.email,
+                                  style: theme.textTheme.bodySmall,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                if (profile.location.isNotEmpty)
+                                  Text(
+                                    profile.location,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: theme.colorScheme.primary,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  )
+                                else if (profile.phone.isNotEmpty)
+                                  Text(
+                                    profile.phone,
+                                    style: theme.textTheme.bodySmall,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                              ],
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                profile.name,
-                                style: theme.textTheme.titleMedium,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                profile.email,
-                                style: theme.textTheme.bodySmall,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              Text(
-                                profile.phone,
-                                style: theme.textTheme.bodySmall,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
+                          IconButton(
+                            onPressed: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => const EditProfileScreen(),
+                                ),
+                              );
+                            },
+                            tooltip: 'Edit profile',
+                            icon: Icon(
+                              Icons.edit_outlined,
+                              color: theme.colorScheme.primary,
+                            ),
                           ),
-                        ),
-                        IconButton(
-                          onPressed: () async {
-                            await provider.signOut();
-                            if (!context.mounted) {
-                              return;
-                            }
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Signed out of local profile.'),
-                                behavior: SnackBarBehavior.floating,
-                              ),
-                            );
-                          },
-                          tooltip: 'Sign out',
-                          icon: const Icon(Icons.logout_rounded),
-                        ),
-                      ],
+                          IconButton(
+                            onPressed: () async {
+                              await provider.signOut();
+                              if (!context.mounted) {
+                                return;
+                              }
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Signed out of local profile.'),
+                                  behavior: SnackBarBehavior.floating,
+                                ),
+                              );
+                            },
+                            tooltip: 'Sign out',
+                            icon: const Icon(Icons.logout_rounded),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
           ),
