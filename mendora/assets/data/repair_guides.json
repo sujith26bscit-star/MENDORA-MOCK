@@ -1,0 +1,518 @@
+{
+  "categories": [
+    {
+      "id": "plumbing",
+      "name": "Plumbing",
+      "description": "Leaks, clogs, faucets, and everyday water fixtures.",
+      "icon": "plumbing",
+      "colorHex": "#1F6F8B"
+    },
+    {
+      "id": "electrical",
+      "name": "Electrical",
+      "description": "Safe low-risk checks, fixtures, outlets, and lighting.",
+      "icon": "bolt",
+      "colorHex": "#D9772B"
+    },
+    {
+      "id": "furniture",
+      "name": "Furniture",
+      "description": "Wobbly joints, cabinet hinges, scratches, and drawers.",
+      "icon": "chair",
+      "colorHex": "#8C5A3C"
+    },
+    {
+      "id": "appliances",
+      "name": "Appliances",
+      "description": "Fridge seals, washer filters, dryer vents, and upkeep.",
+      "icon": "kitchen",
+      "colorHex": "#3B7A57"
+    },
+    {
+      "id": "walls",
+      "name": "Walls & Paint",
+      "description": "Patch holes, touch up scuffs, caulk gaps, and seal trims.",
+      "icon": "format_paint",
+      "colorHex": "#6B5B95"
+    },
+    {
+      "id": "outdoors",
+      "name": "Doors & Outdoors",
+      "description": "Squeaky hinges, weatherstripping, locks, and garden tools.",
+      "icon": "door_front_door",
+      "colorHex": "#4F6D7A"
+    },
+    {
+      "id": "bikes",
+      "name": "Bikes & Gear",
+      "description": "Tire flats, chain care, brake tension, and basic tuning.",
+      "icon": "pedal_bike",
+      "colorHex": "#B5485D"
+    },
+    {
+      "id": "tech",
+      "name": "Tech & Devices",
+      "description": "Charging ports, dust cleaning, cables, and battery care.",
+      "icon": "devices",
+      "colorHex": "#3D5A80"
+    }
+  ],
+  "guides": [
+    {
+      "id": "fix-dripping-faucet",
+      "categoryId": "plumbing",
+      "title": "Stop a Dripping Kitchen Faucet",
+      "summary": "Replace a worn washer or cartridge to silence drips and reduce water waste.",
+      "difficulty": "easy",
+      "estimatedMinutes": 35,
+      "estimatedSavings": 95,
+      "isRecommended": true,
+      "safetyNote": "Always shut off both hot and cold supply valves under the sink before disassembling the faucet.",
+      "tools": ["Adjustable wrench", "Screwdriver set", "Needle-nose pliers", "Old towel"],
+      "materials": ["Replacement washer or cartridge", "Plumber's grease", "Silicone O-rings"],
+      "steps": [
+        {
+          "order": 1,
+          "title": "Shut off water supply",
+          "instruction": "Turn both hot and cold shut-off valves under the sink clockwise until snug. Open the faucet briefly to release pressure.",
+          "tip": "Place a towel over the drain so tiny screws cannot fall down the pipe."
+        },
+        {
+          "order": 2,
+          "title": "Remove the faucet handle",
+          "instruction": "Pry off the decorative cap on the handle, loosen the set screw with a screwdriver or hex key, and lift the handle straight off."
+        },
+        {
+          "order": 3,
+          "title": "Inspect the cartridge or stem",
+          "instruction": "Unscrew the retaining nut with an adjustable wrench and pull out the cartridge or valve stem. Take a photo so you remember orientation.",
+          "tip": "Bring the old cartridge to the hardware store to guarantee an exact match."
+        },
+        {
+          "order": 4,
+          "title": "Swap worn seals and washer",
+          "instruction": "Replace the cracked rubber washer or O-rings, coat new rings lightly with plumber's grease, and clean mineral buildup with vinegar."
+        },
+        {
+          "order": 5,
+          "title": "Reassemble and test for leaks",
+          "instruction": "Seat the cartridge back in, tighten the retaining nut snugly (do not overtighten), reattach the handle, and slowly open the water valves."
+        }
+      ]
+    },
+    {
+      "id": "unclog-slow-drain",
+      "categoryId": "plumbing",
+      "title": "Clear a Slow Bathroom Sink Drain",
+      "summary": "Remove hair and soap buildup safely without harsh chemical drain cleaners.",
+      "difficulty": "easy",
+      "estimatedMinutes": 20,
+      "estimatedSavings": 75,
+      "isRecommended": true,
+      "safetyNote": "Wear rubber gloves and avoid mixing chemical drain cleaners with boiling water or tools.",
+      "tools": ["Plastic drain snake", "Bucket", "Adjustable pliers", "Microfiber cloth"],
+      "materials": ["Baking soda", "White vinegar"],
+      "steps": [
+        {
+          "order": 1,
+          "title": "Remove the sink stopper",
+          "instruction": "Unscrew the stopper by hand or disconnect the pivot rod behind the drain under the sink so you can pull the stopper straight up."
+        },
+        {
+          "order": 2,
+          "title": "Extract trapped buildup",
+          "instruction": "Insert a barbed plastic drain snake, twist gently, and pull up hair and soap scum into a disposable bag.",
+          "tip": "Run hot water between passes to loosen greasy residue."
+        },
+        {
+          "order": 3,
+          "title": "Flush the P-trap if still slow",
+          "instruction": "Place a bucket underneath, loosen the two slip nuts on the curved P-trap, empty debris, rinse it thoroughly, and hand-tighten back on."
+        },
+        {
+          "order": 4,
+          "title": "Deodorize and test flow",
+          "instruction": "Pour 1/2 cup baking soda followed by 1/2 cup vinegar, wait 10 minutes, then flush with hot tap water to confirm smooth drainage."
+        }
+      ]
+    },
+    {
+      "id": "stop-running-toilet",
+      "categoryId": "plumbing",
+      "title": "Fix a Constantly Running Toilet",
+      "summary": "Diagnose and replace a warped flapper or adjust the float height in minutes.",
+      "difficulty": "easy",
+      "estimatedMinutes": 25,
+      "estimatedSavings": 110,
+      "isRecommended": false,
+      "safetyNote": "Lift the porcelain tank lid straight up with both hands and place it flat on a towel so it cannot crack.",
+      "tools": ["Sponge", "Scissors"],
+      "materials": ["Universal toilet flapper"],
+      "steps": [
+        {
+          "order": 1,
+          "title": "Check the water level",
+          "instruction": "Open the tank and inspect whether water is spilling into the overflow tube. If so, adjust the fill valve float screw downward."
+        },
+        {
+          "order": 2,
+          "title": "Inspect the flapper seal",
+          "instruction": "Shut off the toilet valve, flush to drain the tank, and feel the rubber flapper for warping, cracks, or mineral slime."
+        },
+        {
+          "order": 3,
+          "title": "Install the replacement flapper",
+          "instruction": "Unhook the old flapper ears and chain, wipe the valve seat clean, snap the new flapper into place, and clip the chain with slight slack."
+        },
+        {
+          "order": 4,
+          "title": "Refill and listen for silence",
+          "instruction": "Turn the water supply back on, let the tank refill, and confirm the fill valve shuts off cleanly below the overflow tube rim."
+        }
+      ]
+    },
+    {
+      "id": "fix-loose-outlet-cover",
+      "categoryId": "electrical",
+      "title": "Reset a Tripped Breaker or GFCI Safely",
+      "summary": "Systematically restore power to dead rooms or bathroom outlets without guesswork.",
+      "difficulty": "easy",
+      "estimatedMinutes": 15,
+      "estimatedSavings": 85,
+      "isRecommended": true,
+      "safetyNote": "Never open the breaker panel wiring cover or touch exposed wires. Call a licensed electrician if a breaker trips repeatedly.",
+      "tools": ["Flashlight", "Outlet tester (optional)"],
+      "materials": [],
+      "steps": [
+        {
+          "order": 1,
+          "title": "Unplug high-draw appliances",
+          "instruction": "Disconnect space heaters, hair dryers, kettles, or toasters on the affected circuit to rule out a simple overload."
+        },
+        {
+          "order": 2,
+          "title": "Check nearby GFCI outlets",
+          "instruction": "Look in bathrooms, kitchens, garages, and outdoor walls for outlets with TEST/RESET buttons. Press RESET firmly until it clicks."
+        },
+        {
+          "order": 3,
+          "title": "Reset the tripped breaker",
+          "instruction": "Open the main breaker panel, locate the switch sitting halfway between ON and OFF, flip it fully OFF, then firmly back ON."
+        },
+        {
+          "order": 4,
+          "title": "Verify stability",
+          "instruction": "Test the wall outlet with a lamp or phone charger. If it trips again immediately, stop and contact a qualified electrician."
+        }
+      ]
+    },
+    {
+      "id": "replace-light-fixture",
+      "categoryId": "electrical",
+      "title": "Replace a Standard Ceiling Lamp Shade & Bulb Socket Check",
+      "summary": "Safely swap worn shades, tighten flickering bulbs, and upgrade to efficient LEDs.",
+      "difficulty": "medium",
+      "estimatedMinutes": 30,
+      "estimatedSavings": 60,
+      "isRecommended": false,
+      "safetyNote": "Turn off both the wall switch and the circuit breaker before touching any fixture parts. Verify the bulb is cool.",
+      "tools": ["Sturdy step ladder", "Voltage tester", "Microfiber cloth"],
+      "materials": ["Compatible LED bulb", "Replacement shade or finial"],
+      "steps": [
+        {
+          "order": 1,
+          "title": "Cut power at the breaker",
+          "instruction": "Switch off the light and flip its breaker OFF. Confirm with a non-contact voltage tester that no power is present."
+        },
+        {
+          "order": 2,
+          "title": "Remove the shade and bulb",
+          "instruction": "Support the glass shade with one hand while unscrewing the mounting ring or thumbscrews. Remove the old bulb carefully."
+        },
+        {
+          "order": 3,
+          "title": "Inspect socket tab and clean",
+          "instruction": "Check for scorch marks or looseness. Wipe dust from the canopy and shade with a dry microfiber cloth."
+        },
+        {
+          "order": 4,
+          "title": "Install new LED and shade",
+          "instruction": "Screw in a wattage-appropriate LED bulb, reinstall the shade evenly, restore breaker power, and test switch operation."
+        }
+      ]
+    },
+    {
+      "id": "tighten-wobbly-chair",
+      "categoryId": "furniture",
+      "title": "Stabilize a Wobbly Wooden Chair",
+      "summary": "Reglue loose tenon joints and tighten fasteners so chairs feel rock-solid again.",
+      "difficulty": "easy",
+      "estimatedMinutes": 40,
+      "estimatedSavings": 70,
+      "isRecommended": true,
+      "safetyNote": "Work on a flat surface and ventilate the area when wiping excess glue or wood cleaner.",
+      "tools": ["Rubber mallet", "Ratchet strap or bar clamps", "Utility scraper", "Damp cloth"],
+      "materials": ["PVA wood glue", "Wood toothpicks (if loose)", "Felt floor pads"],
+      "steps": [
+        {
+          "order": 1,
+          "title": "Identify loose joints",
+          "instruction": "Flip the chair upside down and gently rock each leg and stretcher to locate every joint that separates or squeaks."
+        },
+        {
+          "order": 2,
+          "title": "Clean old adhesive",
+          "instruction": "Gently tap the loose joint apart with a rubber mallet and scrape away brittle, dried glue so fresh glue can bond to bare wood."
+        },
+        {
+          "order": 3,
+          "title": "Apply glue and clamp tightly",
+          "instruction": "Coat both mating surfaces with wood glue, seat the joint firmly, wrap legs with a ratchet strap or clamp, and wipe squeeze-out with a damp cloth.",
+          "tip": "Let the chair sit undisturbed on a flat floor for at least 12 hours before sitting on it."
+        },
+        {
+          "order": 4,
+          "title": "Level feet with felt pads",
+          "instruction": "Once cured, check for minor wobble on hard flooring and apply self-adhesive felt pads to protect the surface."
+        }
+      ]
+    },
+    {
+      "id": "align-cabinet-hinges",
+      "categoryId": "furniture",
+      "title": "Realign Sagging Kitchen Cabinet Doors",
+      "summary": "Use the three built-in hinge screws to level crooked or rubbing doors in minutes.",
+      "difficulty": "easy",
+      "estimatedMinutes": 15,
+      "estimatedSavings": 55,
+      "isRecommended": false,
+      "safetyNote": "Support heavy glass-front doors with one hand before loosening hinge mounting screws.",
+      "tools": ["Phillips screwdriver"],
+      "materials": ["Wood toothpick & glue (only if screw hole is stripped)"],
+      "steps": [
+        {
+          "order": 1,
+          "title": "Tighten loose mounting plates",
+          "instruction": "Check that all screws holding the hinge to the cabinet frame and door cup are snug."
+        },
+        {
+          "order": 2,
+          "title": "Adjust side-to-side gap",
+          "instruction": "Turn the front overlay screw on the hinge arm clockwise or counter-clockwise in half-turns until vertical gaps look even."
+        },
+        {
+          "order": 3,
+          "title": "Adjust height and depth",
+          "instruction": "Loosen the mounting plate vertical screws to raise/lower the door, and turn the rear depth screw to bring the door flush with the frame."
+        }
+      ]
+    },
+    {
+      "id": "clean-refrigerator-coils",
+      "categoryId": "appliances",
+      "title": "Clean Refrigerator Coils & Door Gasket",
+      "summary": "Improve cooling efficiency, stop humming, and extend your fridge's lifespan.",
+      "difficulty": "easy",
+      "estimatedMinutes": 25,
+      "estimatedSavings": 90,
+      "isRecommended": true,
+      "safetyNote": "Unplug the refrigerator before reaching near condenser coils or rear fans.",
+      "tools": ["Vacuum with crevice tool", "Soft coil brush", "Microfiber cloth"],
+      "materials": ["Mild dish soap", "Warm water"],
+      "steps": [
+        {
+          "order": 1,
+          "title": "Unplug and expose coils",
+          "instruction": "Unplug the fridge, then pull off the bottom front kickplate grille or carefully roll the unit forward to expose the back coils."
+        },
+        {
+          "order": 2,
+          "title": "Brush and vacuum dust",
+          "instruction": "Sweep dust gently away from coils with a soft brush while vacuuming the debris simultaneously."
+        },
+        {
+          "order": 3,
+          "title": "Wipe door seals",
+          "instruction": "Clean sticky grime along the magnetic rubber gasket folds using warm soapy water and dry thoroughly.",
+          "tip": "Test the seal by closing the door on a sheet of paper—if it pulls out effortlessly, the gasket may need replacing."
+        },
+        {
+          "order": 4,
+          "title": "Reinstall grille and power on",
+          "instruction": "Snap the kickplate back in, roll the fridge back leaving 2 inches of wall clearance, and plug it in."
+        }
+      ]
+    },
+    {
+      "id": "clean-washer-filter",
+      "categoryId": "appliances",
+      "title": "Unclog a Front-Load Washer Drain Filter",
+      "summary": "Fix slow draining, odors, and mid-cycle error codes caused by trapped lint and coins.",
+      "difficulty": "medium",
+      "estimatedMinutes": 30,
+      "estimatedSavings": 120,
+      "isRecommended": false,
+      "safetyNote": "Unplug the machine and prepare a shallow baking pan and towels before opening the filter cap.",
+      "tools": ["Shallow pan", "Old towels", "Soft toothbrush"],
+      "materials": ["White vinegar (optional)"],
+      "steps": [
+        {
+          "order": 1,
+          "title": "Locate the lower access panel",
+          "instruction": "Open the small hinged door near the bottom front corner of the washer and place towels and a shallow pan underneath."
+        },
+        {
+          "order": 2,
+          "title": "Drain residual water",
+          "instruction": "Pull out the small black drain hose (if equipped), uncap it into the pan, and let trapped water drain completely."
+        },
+        {
+          "order": 3,
+          "title": "Remove and rinse the filter",
+          "instruction": "Twist the filter knob counter-clockwise, remove hair, coins, or lint, and scrub the mesh screen with warm water."
+        },
+        {
+          "order": 4,
+          "title": "Reseat and run a rinse check",
+          "instruction": "Tighten the filter firmly until aligned, close the hose cap, and run a quick rinse/spin cycle to confirm zero drips."
+        }
+      ]
+    },
+    {
+      "id": "patch-drywall-hole",
+      "categoryId": "walls",
+      "title": "Patch Small Drywall Holes & Scuffs",
+      "summary": "Repair nail pops, anchor holes, and minor dings for an invisible wall finish.",
+      "difficulty": "easy",
+      "estimatedMinutes": 45,
+      "estimatedSavings": 80,
+      "isRecommended": false,
+      "safetyNote": "Wear a dust mask when sanding joint compound or spackle.",
+      "tools": ["Putty knife (2-inch & 4-inch)", "Sanding block (150-grit)", "Touch-up brush or mini roller"],
+      "materials": ["Lightweight spackle", "Self-adhesive mesh patch (for larger holes)", "Matching wall paint"],
+      "steps": [
+        {
+          "order": 1,
+          "title": "Clean loose edges",
+          "instruction": "Remove old wall anchors and brush away flaking paint or drywall dust around the hole."
+        },
+        {
+          "order": 2,
+          "title": "Apply spackle smoothly",
+          "instruction": "Press spackle into the hole using a putty knife and feather the edges flat. For holes over 1/2 inch, apply a mesh patch first."
+        },
+        {
+          "order": 3,
+          "title": "Sand flat after drying",
+          "instruction": "Once completely dry, sand lightly in circular motions with a fine block until flush with the surrounding wall."
+        },
+        {
+          "order": 4,
+          "title": "Prime and touch up paint",
+          "instruction": "Wipe away dust, apply a light coat of matching paint blending outward, and add a second coat after drying if needed."
+        }
+      ]
+    },
+    {
+      "id": "fix-squeaky-door-hinge",
+      "categoryId": "outdoors",
+      "title": "Silence Squeaky Door Hinges",
+      "summary": "Clean out dusty hinge pins and lubricate them properly for long-lasting quiet movement.",
+      "difficulty": "easy",
+      "estimatedMinutes": 10,
+      "estimatedSavings": 40,
+      "isRecommended": true,
+      "safetyNote": "Prop open heavy exterior doors before tapping out hinge pins to keep the door stable.",
+      "tools": ["Hammer", "Nail punch or flat screwdriver", "Rag"],
+      "materials": ["Silicone spray or white lithium grease"],
+      "steps": [
+        {
+          "order": 1,
+          "title": "Pinpoint the noisy hinge",
+          "instruction": "Swing the door slowly to listen for which hinge produces the squeak."
+        },
+        {
+          "order": 2,
+          "title": "Tap out the hinge pin",
+          "instruction": "Place a nail punch under the pin bottom and gently tap upward with a hammer until you can slide the pin free."
+        },
+        {
+          "order": 3,
+          "title": "Clean and lubricate",
+          "instruction": "Wipe dark residue off the pin, spray lightly with silicone lubricant or wipe with lithium grease, and reinsert.",
+          "tip": "Avoid standard cooking oil—it turns sticky and attracts dust over time."
+        }
+      ]
+    },
+    {
+      "id": "patch-bike-tube",
+      "categoryId": "bikes",
+      "title": "Fix a Flat Bicycle Tire Tube",
+      "summary": "Remove the wheel, locate the puncture, patch the inner tube, and re-inflate safely.",
+      "difficulty": "medium",
+      "estimatedMinutes": 35,
+      "estimatedSavings": 45,
+      "isRecommended": false,
+      "safetyNote": "Check the inside of the tire casing carefully for glass or thorns before reinserting the tube.",
+      "tools": ["Tire levers (2)", "Bicycle pump", "Small bowl of water"],
+      "materials": ["Inner tube patch kit", "Fine sandpaper"],
+      "steps": [
+        {
+          "order": 1,
+          "title": "Remove the wheel and tire bead",
+          "instruction": "Shift to the smallest rear cog (for rear wheels), release quick-release/nuts, deflate fully, and unseat one side of the tire with levers."
+        },
+        {
+          "order": 2,
+          "title": "Find the puncture",
+          "instruction": "Pump a little air into the removed tube and listen or dip sections in water to watch for steady bubbles."
+        },
+        {
+          "order": 3,
+          "title": "Buff and apply the patch",
+          "instruction": "Dry the tube, scuff the spot lightly with sandpaper, apply vulcanizing glue (wait until tacky), and press the patch firmly for 60 seconds."
+        },
+        {
+          "order": 4,
+          "title": "Check tire casing and reassemble",
+          "instruction": "Run fingertips gently inside the tire to remove sharp debris, tuck the tube in without twists, reseat the bead, and inflate to recommended PSI."
+        }
+      ]
+    },
+    {
+      "id": "clean-phone-charging-port",
+      "categoryId": "tech",
+      "title": "Clean a Loose Phone Charging Port",
+      "summary": "Safely clear compacted pocket lint that stops cables from clicking in solidly.",
+      "difficulty": "easy",
+      "estimatedMinutes": 10,
+      "estimatedSavings": 65,
+      "isRecommended": true,
+      "safetyNote": "Power off the phone first and never insert metal pins, needles, or liquids inside the charging port.",
+      "tools": ["Wooden or plastic toothpick", "Bright flashlight", "Compressed air (optional)"],
+      "materials": [],
+      "steps": [
+        {
+          "order": 1,
+          "title": "Power down completely",
+          "instruction": "Shut off your phone and unplug any cable so the charging contacts are not energized."
+        },
+        {
+          "order": 2,
+          "title": "Inspect with a bright light",
+          "instruction": "Look straight into the port to spot compacted grey lint along the back wall where the cable latches."
+        },
+        {
+          "order": 3,
+          "title": "Loosen lint gently",
+          "instruction": "Using a non-metallic wooden toothpick, gently scrape along the edges—never force downward on the center contact pins."
+        },
+        {
+          "order": 4,
+          "title": "Blow clear and test cable",
+          "instruction": "Give a short upright burst of compressed air, restart the device, and verify the cable snaps firmly into place."
+        }
+      ]
+    }
+  ]
+}

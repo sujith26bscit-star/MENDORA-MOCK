@@ -1,0 +1,183 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../core/constants/app_constants.dart';
+import '../../core/constants/app_strings.dart';
+import '../../core/theme/app_colors.dart';
+import '../../providers/mendora_provider.dart';
+
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key});
+
+  Future<void> _confirmClearHistory(
+    BuildContext context,
+    MendoraProvider provider,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Clear work history?'),
+        content: const Text(
+          'This removes all in-progress checklists and completed repair logs '
+          'from this device. Bookmarks and focus topics will be kept.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+            child: const Text('Clear all'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await provider.clearWorkHistory();
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Work history cleared.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final provider = context.watch<MendoraProvider>();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(AppStrings.settingsTitle),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(AppConstants.spacingMd),
+        children: [
+          Text('Appearance', style: theme.textTheme.titleLarge),
+          const SizedBox(height: 10),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(AppConstants.spacingMd),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Theme mode', style: theme.textTheme.titleSmall),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<ThemeMode>(
+                      segments: const [
+                        ButtonSegment<ThemeMode>(
+                          value: ThemeMode.system,
+                          label: Text('System'),
+                          icon: Icon(Icons.brightness_auto_rounded, size: 18),
+                        ),
+                        ButtonSegment<ThemeMode>(
+                          value: ThemeMode.light,
+                          label: Text('Light'),
+                          icon: Icon(Icons.light_mode_rounded, size: 18),
+                        ),
+                        ButtonSegment<ThemeMode>(
+                          value: ThemeMode.dark,
+                          label: Text('Dark'),
+                          icon: Icon(Icons.dark_mode_rounded, size: 18),
+                        ),
+                      ],
+                      selected: {provider.themeMode},
+                      onSelectionChanged: (selection) {
+                        provider.setThemeMode(selection.first);
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: AppConstants.spacingLg),
+          Text(AppStrings.focusTopicsTitle, style: theme.textTheme.titleLarge),
+          const SizedBox(height: 4),
+          Text(
+            AppStrings.focusTopicsSubtitle,
+            style: theme.textTheme.bodyMedium,
+          ),
+          const SizedBox(height: 10),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(AppConstants.spacingMd),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: provider.categories.map((category) {
+                  final selected = provider.focusTopics.contains(category.id);
+                  return FilterChip(
+                    label: Text(category.name),
+                    selected: selected,
+                    onSelected: (_) => provider.toggleFocusTopic(category.id),
+                  );
+                }).toList(),
+              ),
+            ),
+          ),
+          const SizedBox(height: AppConstants.spacingLg),
+          Text('Data & storage', style: theme.textTheme.titleLarge),
+          const SizedBox(height: 10),
+          Card(
+            child: ListTile(
+              leading: const Icon(
+                Icons.delete_sweep_outlined,
+                color: AppColors.danger,
+              ),
+              title: const Text('Clear work history'),
+              subtitle: const Text(
+                'Remove active checklists and completed repair entries',
+              ),
+              onTap: () => _confirmClearHistory(context, provider),
+            ),
+          ),
+          const SizedBox(height: AppConstants.spacingLg),
+          Text('About Mendora', style: theme.textTheme.titleLarge),
+          const SizedBox(height: 10),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(AppConstants.spacingMd),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${AppConstants.appName} v${AppConstants.appVersion}',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Offline-first Android repair assistant storing your work '
+                    'progress locally on device with SQLite.',
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surfaceContainerHighest,
+                      borderRadius:
+                          BorderRadius.circular(AppConstants.radiusSm),
+                    ),
+                    child: Text(
+                      AppStrings.safetyDisclaimer,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

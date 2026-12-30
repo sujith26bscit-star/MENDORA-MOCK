@@ -1,0 +1,297 @@
+import 'package:flutter/material.dart';
+import '../models/active_repair.dart';
+import '../models/completed_work.dart';
+import '../models/repair_category.dart';
+import '../models/repair_guide.dart';
+import '../services/guide_repository.dart';
+import '../services/recommendation_service.dart';
+import '../services/work_log_service.dart';
+
+class MendoraProvider extends ChangeNotifier {
+  MendoraProvider({
+    GuideRepository? guideRepository,
+    WorkLogService? workLogService,
+    RecommendationService? recommendationService,
+  })  : _guideRepository = guideRepository ?? GuideRepository(),
+        _workLogService = workLogService ?? SqliteWorkLogService(),
+        _recommendationService =
+            recommendationService ?? const RecommendationService();
+
+  static const String _themeModeKey = 'theme_mode';
+
+  final GuideRepository _guideRepository;
+  final WorkLogService _workLogService;
+  final RecommendationService _recommendationService;
+
+  bool _isLoading = true;
+  String? _errorMessage;
+
+  List<RepairCategory> _categories = const [];
+  List<RepairGuide> _guides = const [];
+  final Map<String, ActiveRepair> _activeRepairs = {};
+  List<CompletedWork> _completedWorks = [];
+  final Set<String> _bookmarkedGuideIds = {};
+  final Set<String> _focusTopics = {};
+  ThemeMode _themeMode = ThemeMode.system;
+
+  bool get isLoading => _isLoading;
+  String? get errorMessage => _errorMessage;
+  List<RepairCategory> get categories => _categories;
+  List<RepairGuide> get guides => _guides;
+  List<CompletedWork> get completedWorks => List.unmodifiable(_completedWorks);
+  Set<String> get bookmarkedGuideIds => Set.unmodifiable(_bookmarkedGuideIds);
+  Set<String> get focusTopics => Set.unmodifiable(_focusTopics);
+  ThemeMode get themeMode => _themeMode;
+
+  List<ActiveRepair> get activeRepairs {
+    final items = _activeRepairs.values.toList()
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    return items;
+  }
+
+  int get completedCount => _completedWorks.length;
+  int get activeCount => _activeRepairs.length;
+
+  double get totalEstimatedSavings => _completedWorks.fold<double>(
+        0,
+        (sum, item) => sum + item.estimatedSavings,
+      );
+
+  int get totalMinutesLogged => _completedWorks.fold<int>(
+        0,
+        (sum, item) => sum + item.durationMinutes,
+      );
+
+  List<RepairGuide> get recommendedGuides =>
+      _recommendationService.rankRecommendations(
+        guides: _guides,
+        focusTopics: _focusTopics,
+        bookmarkedGuideIds: _bookmarkedGuideIds,
+        activeRepairs: _activeRepairs,
+        completedWorks: _completedWorks,
+        limit: 5,
+      );
+
+  Future<void> initialize() async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final catalog = await _guideRepository.loadCatalog();
+      _categories = catalog.categories;
+      _guides = catalog.guides;
+
+      final active = await _workLogService.fetchActiveRepairs();
+      _activeRepairs
+        ..clear()
+        ..addEntries(active.map((item) => MapEntry(item.guideId, item)));
+
+      _completedWorks = await _workLogService.fetchCompletedWorks();
+
+      final bookmarks = await _workLogService.fetchBookmarks();
+      _bookmarkedGuideIds
+        ..clear()
+        ..addAll(bookmarks);
+
+      final topics = await _workLogService.fetchFocusTopics();
+      _focusTopics
+        ..clear()
+        ..addAll(topics);
+
+      final savedTheme = await _workLogService.fetchPreference(_themeModeKey);
+      _themeMode = _parseThemeMode(savedTheme);
+    } catch (error) {
+      _errorMessage = 'Could not load Mendora data: $error';
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  RepairCategory? categoryById(String id) {
+    for (final category in _categories) {
+      if (category.id == id) {
+        return category;
+      }
+    }
+    return null;
+  }
+
+  RepairGuide? guideById(String id) {
+    for (final guide in _guides) {
+      if (guide.id == id) {
+        return guide;
+      }
+    }
+    return null;
+  }
+
+  List<RepairGuide> guidesForCategory(String categoryId) {
+    return _guides.where((guide) => guide.categoryId == categoryId).toList();
+  }
+
+  List<RepairGuide> searchGuides(String query) {
+    final trimmed = query.trim().toLowerCase();
+    if (trimmed.isEmpty) {
+      return _guides;
+    }
+    return _guides.where((guide) {
+      final categoryName = categoryById(guide.categoryId)?.name ?? '';
+      return guide.title.toLowerCase().contains(trimmed) ||
+          guide.summary.toLowerCase().contains(trimmed) ||
+          categoryName.toLowerCase().contains(trimmed) ||
+          guide.tools.any((tool) => tool.toLowerCase().contains(trimmed)) ||
+          guide.materials.any((mat) => mat.toLowerCase().contains(trimmed));
+    }).toList();
+  }
+
+  ActiveRepair? activeRepairFor(String guideId) => _activeRepairs[guideId];
+
+  bool isBookmarked(String guideId) => _bookmarkedGuideIds.contains(guideId);
+
+  bool isGuideCompleted(String guideId) =>
+      _completedWorks.any((work) => work.guideId == guideId);
+
+  Future<void> toggleStep(String guideId, int stepOrder) async {
+    final current = _activeRepairs[guideId];
+    final nextSteps = Set<int>.from(current?.completedSteps ?? const <int>{});
+    if (nextSteps.contains(stepOrder)) {
+      nextSteps.remove(stepOrder);
+    } else {
+      nextSteps.add(stepOrder);
+    }
+
+    if (nextSteps.isEmpty) {
+      _activeRepairs.remove(guideId);
+      await _workLogService.deleteActiveRepair(guideId);
+    } else {
+      final updated = ActiveRepair(
+        guideId: guideId,
+        completedSteps: nextSteps,
+        updatedAt: DateTime.now(),
+      );
+      _activeRepairs[guideId] = updated;
+      await _workLogService.saveActiveRepair(updated);
+    }
+    notifyListeners();
+  }
+
+  Future<void> discardActiveRepair(String guideId) async {
+    _activeRepairs.remove(guideId);
+    await _workLogService.deleteActiveRepair(guideId);
+    notifyListeners();
+  }
+
+  Future<void> completeGuide({
+    required RepairGuide guide,
+    required int durationMinutes,
+    required double estimatedSavings,
+    String notes = '',
+  }) async {
+    final work = CompletedWork(
+      guideId: guide.id,
+      title: guide.title,
+      categoryId: guide.categoryId,
+      durationMinutes: durationMinutes,
+      estimatedSavings: estimatedSavings,
+      completedAt: DateTime.now(),
+      notes: notes.trim(),
+    );
+
+    final saved = await _workLogService.insertCompletedWork(work);
+    _completedWorks = [saved, ..._completedWorks];
+
+    if (_activeRepairs.containsKey(guide.id)) {
+      _activeRepairs.remove(guide.id);
+      await _workLogService.deleteActiveRepair(guide.id);
+    }
+    notifyListeners();
+  }
+
+  Future<void> addCustomCompletedWork({
+    required String title,
+    required String categoryId,
+    required int durationMinutes,
+    required double estimatedSavings,
+    String notes = '',
+  }) async {
+    final work = CompletedWork(
+      title: title.trim(),
+      categoryId: categoryId,
+      durationMinutes: durationMinutes,
+      estimatedSavings: estimatedSavings,
+      completedAt: DateTime.now(),
+      notes: notes.trim(),
+    );
+
+    final saved = await _workLogService.insertCompletedWork(work);
+    _completedWorks = [saved, ..._completedWorks];
+    notifyListeners();
+  }
+
+  Future<void> deleteCompletedWork(CompletedWork work) async {
+    final id = work.id;
+    if (id == null) {
+      return;
+    }
+    _completedWorks = _completedWorks.where((item) => item.id != id).toList();
+    await _workLogService.deleteCompletedWork(id);
+    notifyListeners();
+  }
+
+  Future<void> restoreCompletedWork(CompletedWork work) async {
+    final saved = await _workLogService.insertCompletedWork(
+      work.copyWith(id: null),
+    );
+    _completedWorks = [saved, ..._completedWorks]
+      ..sort((a, b) => b.completedAt.compareTo(a.completedAt));
+    notifyListeners();
+  }
+
+  Future<void> toggleBookmark(String guideId) async {
+    final next = !_bookmarkedGuideIds.contains(guideId);
+    if (next) {
+      _bookmarkedGuideIds.add(guideId);
+    } else {
+      _bookmarkedGuideIds.remove(guideId);
+    }
+    await _workLogService.setBookmarked(guideId, next);
+    notifyListeners();
+  }
+
+  Future<void> toggleFocusTopic(String categoryId) async {
+    if (_focusTopics.contains(categoryId)) {
+      _focusTopics.remove(categoryId);
+    } else {
+      _focusTopics.add(categoryId);
+    }
+    await _workLogService.saveFocusTopics(_focusTopics);
+    notifyListeners();
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    _themeMode = mode;
+    await _workLogService.savePreference(_themeModeKey, mode.name);
+    notifyListeners();
+  }
+
+  Future<void> clearWorkHistory() async {
+    _activeRepairs.clear();
+    _completedWorks = [];
+    await _workLogService.clearWorkHistory();
+    notifyListeners();
+  }
+
+  ThemeMode _parseThemeMode(String? raw) {
+    switch (raw) {
+      case 'light':
+        return ThemeMode.light;
+      case 'dark':
+        return ThemeMode.dark;
+      case 'system':
+      default:
+        return ThemeMode.system;
+    }
+  }
+}

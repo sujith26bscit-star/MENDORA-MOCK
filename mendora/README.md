@@ -1,0 +1,62 @@
+# Mendora
+
+**Mendora** is an offline-first Flutter Android application that helps users access repair recommendations, follow topic-specific step-by-step guidance, and track completed work.
+
+## Features
+
+- **Personalized Recommendations (Home)** — Search repairs, tools, or topics; view quick summary metrics (completed count, active guides, estimated savings); resume in-progress guides; and discover recommended repairs ranked by your focus topics, bookmarks, difficulty, and duration.
+- **Topic-Specific Guidance (Topics)** — Browse 8 repair categories (Plumbing, Electrical, Furniture, Appliances, Walls & Paint, Doors & Outdoors, Bikes & Gear, Tech & Devices) with difficulty filtering and focus-topic starring.
+- **Interactive Repair Checklists (Guide Detail)** — Review safety notes, required tools, and materials, then tap steps to check them off with instant SQLite persistence and expandable pro tips.
+- **Work Log Tracker (Work Log)** — Track both **In Progress** checklists (swipe to dismiss) and **Completed** repairs with category filters, manual custom repair logging, notes, undoable deletion, and total time/savings summaries.
+- **Local Preferences (Settings)** — Light / Dark / System theme mode, preferred focus topics, local history clearing, and a safety disclaimer.
+
+## Project Structure
+
+```text
+mendora/
+├── android/                  # Android Gradle (Kotlin DSL) config, manifests, MainActivity
+├── assets/
+│   ├── data/
+│   │   └── repair_guides.json
+│   └── images/
+├── lib/
+│   ├── main.dart             # Entry point
+│   ├── app.dart              # Root MaterialApp + Provider wiring
+│   ├── core/
+│   │   ├── constants/        # Spacing, radii, strings, asset/db constants
+│   │   ├── theme/            # Light/dark Material 3 themes, palette, typography
+│   │   └── utils/            # Date/duration formatting and icon mapping
+│   ├── models/               # RepairCategory, RepairGuide, RepairStep, ActiveRepair, CompletedWork
+│   ├── database/             # AppDatabase (SQLite schema & lifecycle)
+│   ├── services/             # GuideRepository, WorkLogService (SQLite + in-memory), RecommendationService
+│   ├── providers/            # MendoraProvider (ChangeNotifier)
+│   ├── widgets/              # Reusable cards, badges, step tiles, empty states
+│   └── screens/              # Home, Topics, TopicGuides, GuideDetail, WorkTracker, Settings, MainShell
+├── test/                     # Unit & widget tests
+├── analysis_options.yaml
+└── pubspec.yaml
+```
+
+## Getting Started
+
+Prerequisites:
+- Flutter SDK `>= 3.27.0` (Dart `>= 3.6.0`)
+- Android Studio / Android SDK (minSdk 21)
+
+```powershell
+cd mendora
+flutter pub get
+flutter analyze
+flutter test
+flutter run
+```
+
+To build a release Android APK:
+
+```powershell
+flutter build apk --release
+```
+
+Output APK location: `build/app/outputs/flutter-apk/app-release.apk`.
+
+> Note: Release builds currently use the debug signing config. Configure a production keystore in `android/app/build.gradle.kts` before publishing.
