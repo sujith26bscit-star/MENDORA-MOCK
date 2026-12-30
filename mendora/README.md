@@ -74,4 +74,31 @@ To enable live Firebase sign-in:
    - `android/app/build.gradle.kts`
 6. Run `flutter pub get` and rebuild the app.
 
+### Cloud Firestore Schema for Local Repairs
+
+Create a collection named **`local_repairs`** in Cloud Firestore with documents structured like:
+
+```json
+{
+  "name": "Pulse Mobile Lab",
+  "categoryId": "mobile",
+  "rating": 4.9,
+  "reviewCount": 214,
+  "distanceKm": 0.8,
+  "address": "42 Market Street, Suite 2B",
+  "city": "Downtown",
+  "phone": "+1 555 204 8810",
+  "priceHint": "From $25",
+  "isOpenNow": true,
+  "hoursLabel": "9:30 AM – 8:00 PM",
+  "verified": true,
+  "specialties": ["Screen replacement", "Battery swap", "Charging port"],
+  "summary": "Same-day smartphone diagnostics and genuine-grade parts."
+}
+```
+
+Valid `categoryId` values: `mobile`, `laptop`, `electrical`, `plumbing`, `vehicle`, `furniture`, `appliances`, `walls`, `outdoors`, `bikes`.
+
+Until Firestore is populated or reachable, Mendora displays bundled sample local pros with a **Sample** badge (automatically switching to **Firebase** once live documents load).
+
 > Note: Release builds currently use the debug signing config. Configure a production keystore in `android/app/build.gradle.kts` before publishing.

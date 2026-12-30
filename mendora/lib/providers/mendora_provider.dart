@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import '../models/active_repair.dart';
 import '../models/completed_work.dart';
+import '../models/local_repair_place.dart';
 import '../models/repair_category.dart';
 import '../models/repair_guide.dart';
 import '../models/user_profile.dart';
 import '../services/auth_service.dart';
 import '../services/guide_repository.dart';
+import '../services/local_repair_service.dart';
 import '../services/recommendation_service.dart';
 import '../services/work_log_service.dart';
 
@@ -15,11 +17,14 @@ class MendoraProvider extends ChangeNotifier {
     WorkLogService? workLogService,
     RecommendationService? recommendationService,
     AuthService? authService,
+    LocalRepairService? localRepairService,
   })  : _guideRepository = guideRepository ?? GuideRepository(),
         _workLogService = workLogService ?? SqliteWorkLogService(),
         _recommendationService =
             recommendationService ?? const RecommendationService(),
-        _authService = authService ?? const UnconfiguredAuthService();
+        _authService = authService ?? const UnconfiguredAuthService(),
+        _localRepairService =
+            localRepairService ?? const SampleLocalRepairService();
 
   static const String _themeModeKey = 'theme_mode';
   static const String _onboardingKey = 'has_seen_onboarding';
@@ -29,6 +34,7 @@ class MendoraProvider extends ChangeNotifier {
   final WorkLogService _workLogService;
   final RecommendationService _recommendationService;
   final AuthService _authService;
+  final LocalRepairService _localRepairService;
 
   bool _isLoading = true;
   String? _errorMessage;
@@ -42,6 +48,10 @@ class MendoraProvider extends ChangeNotifier {
   ThemeMode _themeMode = ThemeMode.system;
   bool _hasSeenOnboarding = false;
   UserProfile? _userProfile;
+  List<LocalRepairPlace> _localRepairs = const [];
+  bool _isLocalRepairsLoading = false;
+  bool _isLocalRepairsFromFirebase = false;
+  String? _localRepairsNotice;
 
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
@@ -55,6 +65,10 @@ class MendoraProvider extends ChangeNotifier {
   UserProfile? get userProfile => _userProfile;
   bool get isRegistered => _userProfile != null;
   bool get isFirebaseConfigured => _authService.isFirebaseConfigured;
+  List<LocalRepairPlace> get localRepairs => List.unmodifiable(_localRepairs);
+  bool get isLocalRepairsLoading => _isLocalRepairsLoading;
+  bool get isLocalRepairsFromFirebase => _isLocalRepairsFromFirebase;
+  String? get localRepairsNotice => _localRepairsNotice;
 
   List<ActiveRepair> get activeRepairs {
     final items = _activeRepairs.values.toList()
@@ -137,6 +151,8 @@ class MendoraProvider extends ChangeNotifier {
       } else {
         _userProfile = null;
       }
+
+      await refreshLocalRepairs();
     } catch (error) {
       _errorMessage = 'Could not load Mendora data: $error';
     } finally {
@@ -417,6 +433,26 @@ class MendoraProvider extends ChangeNotifier {
     _completedWorks = [];
     await _workLogService.clearWorkHistory();
     notifyListeners();
+  }
+
+  Future<void> refreshLocalRepairs({String? categoryId}) async {
+    _isLocalRepairsLoading = true;
+    notifyListeners();
+
+    try {
+      final result = await _localRepairService.fetchLocalRepairs(
+        categoryId: categoryId,
+        city: _userProfile?.location,
+      );
+      _localRepairs = result.places;
+      _isLocalRepairsFromFirebase = result.isFromFirebase;
+      _localRepairsNotice = result.fallbackReason;
+    } catch (_) {
+      _localRepairsNotice = 'Unable to refresh local recommendations.';
+    } finally {
+      _isLocalRepairsLoading = false;
+      notifyListeners();
+    }
   }
 
   ThemeMode _parseThemeMode(String? raw) {

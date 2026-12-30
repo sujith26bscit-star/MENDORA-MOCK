@@ -14,7 +14,9 @@ import '../../widgets/common/mendora_logo.dart';
 import '../../widgets/common/profile_avatar.dart';
 import '../../widgets/common/section_header.dart';
 import '../../widgets/guide_card.dart';
+import '../../widgets/local_repair_card.dart';
 import '../guide_detail/guide_detail_screen.dart';
+import '../local_repairs/local_repairs_screen.dart';
 import '../profile/edit_profile_screen.dart';
 import '../topics/topic_guides_screen.dart';
 
@@ -426,6 +428,114 @@ class _HomeScreenState extends State<HomeScreen> {
                       childCount: provider.categories.length > 8
                           ? 8
                           : provider.categories.length,
+                    ),
+                  ),
+                ),
+              ],
+
+              // Local repair recommendations from Firebase Firestore (or sample fallback)
+              if (provider.localRepairs.isNotEmpty) ...[
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppConstants.spacingMd,
+                    AppConstants.spacingLg,
+                    AppConstants.spacingMd,
+                    AppConstants.spacingSm,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  'Local repair pros',
+                                  style: theme.textTheme.titleLarge,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: (provider.isLocalRepairsFromFirebase
+                                          ? AppColors.success
+                                          : AppColors.primary)
+                                      .withAlpha(22),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Text(
+                                  provider.isLocalRepairsFromFirebase
+                                      ? 'Firebase'
+                                      : 'Sample',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                    color: provider.isLocalRepairsFromFirebase
+                                        ? AppColors.success
+                                        : AppColors.primary,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const LocalRepairsScreen(),
+                              ),
+                            );
+                          },
+                          child: const Text(AppStrings.seeAll),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: 162,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.fromLTRB(
+                        AppConstants.spacingMd,
+                        2,
+                        AppConstants.spacingMd,
+                        6,
+                      ),
+                      itemCount: provider.localRepairs.length > 5
+                          ? 5
+                          : provider.localRepairs.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 12),
+                      itemBuilder: (context, index) {
+                        final place = provider.localRepairs[index];
+                        final category =
+                            provider.categoryById(place.categoryId);
+                        return SizedBox(
+                          width: 244,
+                          child: LocalRepairCard(
+                            place: place,
+                            category: category,
+                            compact: true,
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => LocalRepairsScreen(
+                                    initialCategoryId: place.categoryId,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        );
+                      },
                     ),
                   ),
                 ),

@@ -1,0 +1,462 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+import '../../core/constants/app_constants.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/utils/icon_mapper.dart';
+import '../../models/local_repair_place.dart';
+import '../../models/repair_category.dart';
+import '../../providers/mendora_provider.dart';
+import '../../widgets/common/empty_state_view.dart';
+import '../../widgets/local_repair_card.dart';
+
+class LocalRepairsScreen extends StatefulWidget {
+  const LocalRepairsScreen({
+    super.key,
+    this.initialCategoryId,
+  });
+
+  final String? initialCategoryId;
+
+  @override
+  State<LocalRepairsScreen> createState() => _LocalRepairsScreenState();
+}
+
+class _LocalRepairsScreenState extends State<LocalRepairsScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
+  String? _selectedCategoryId;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedCategoryId = widget.initialCategoryId;
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _showPlaceDetails(
+    BuildContext context,
+    LocalRepairPlace place,
+    RepairCategory? category,
+  ) async {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final accent = category != null
+        ? AppColors.fromHex(category.colorHex)
+        : theme.colorScheme.primary;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppConstants.spacingMd,
+            0,
+            AppConstants.spacingMd,
+            AppConstants.spacingLg,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 50,
+                    height: 50,
+                    decoration: BoxDecoration(
+                      color: accent.withAlpha(isDark ? 60 : 22),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Icon(
+                      IconMapper.fromName(category?.icon ?? 'handyman'),
+                      color: isDark ? Colors.white : accent,
+                      size: 24,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                place.name,
+                                style: theme.textTheme.titleLarge,
+                              ),
+                            ),
+                            if (place.verified)
+                              Icon(
+                                Icons.verified_rounded,
+                                size: 19,
+                                color: theme.colorScheme.primary,
+                              ),
+                          ],
+                        ),
+                        Text(
+                          '${category?.name ?? 'Repair'} • '
+                          '${place.rating.toStringAsFixed(1)} (${place.reviewCount} reviews) • '
+                          '${place.distanceLabel}',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              if (place.summary.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(place.summary, style: theme.textTheme.bodyMedium),
+              ],
+              const SizedBox(height: 14),
+              _DetailInfoRow(
+                icon: Icons.schedule_rounded,
+                label: place.isOpenNow
+                    ? 'Open now • ${place.hoursLabel}'
+                    : 'Closed • ${place.hoursLabel}',
+                tint: place.isOpenNow ? AppColors.success : AppColors.danger,
+              ),
+              const SizedBox(height: 8),
+              _DetailInfoRow(
+                icon: Icons.location_on_outlined,
+                label: place.city.isEmpty
+                    ? place.address
+                    : '${place.address}, ${place.city}',
+              ),
+              if (place.phone.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                _DetailInfoRow(
+                  icon: Icons.phone_outlined,
+                  label: place.phone,
+                ),
+              ],
+              const SizedBox(height: 8),
+              _DetailInfoRow(
+                icon: Icons.payments_outlined,
+                label: 'Estimated starting price: ${place.priceHint}',
+              ),
+              if (place.specialties.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                Text('Specialties', style: theme.textTheme.titleSmall),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: place.specialties
+                      .map(
+                        (tag) => Chip(
+                          label: Text(tag),
+                        ),
+                      )
+                      .toList(),
+                ),
+              ],
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  if (place.phone.isNotEmpty)
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: () async {
+                          await Clipboard.setData(
+                            ClipboardData(text: place.phone),
+                          );
+                          if (!sheetContext.mounted) {
+                            return;
+                          }
+                          Navigator.of(sheetContext).pop();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Copied phone: ${place.phone}'),
+                              behavior: SnackBarBehavior.floating,
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.copy_rounded, size: 18),
+                        label: const Text('Copy Phone'),
+                      ),
+                    ),
+                  if (place.phone.isNotEmpty) const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(double.infinity, 52),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      onPressed: () async {
+                        final fullAddress = place.city.isEmpty
+                            ? place.address
+                            : '${place.address}, ${place.city}';
+                        await Clipboard.setData(
+                          ClipboardData(text: fullAddress),
+                        );
+                        if (!sheetContext.mounted) {
+                          return;
+                        }
+                        Navigator.of(sheetContext).pop();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Address copied to clipboard.'),
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.map_outlined, size: 18),
+                      label: const Text('Copy Address'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final provider = context.watch<MendoraProvider>();
+    final isLive = provider.isLocalRepairsFromFirebase;
+
+    final filtered = provider.localRepairs.where((place) {
+      if (_selectedCategoryId != null &&
+          place.categoryId != _selectedCategoryId) {
+        return false;
+      }
+      final trimmed = _query.trim().toLowerCase();
+      if (trimmed.isEmpty) {
+        return true;
+      }
+      return place.name.toLowerCase().contains(trimmed) ||
+          place.city.toLowerCase().contains(trimmed) ||
+          place.address.toLowerCase().contains(trimmed) ||
+          place.specialties.any((s) => s.toLowerCase().contains(trimmed));
+    }).toList();
+
+    final primaryCategoryIds = ['mobile', 'laptop', 'electrical', 'plumbing', 'vehicle'];
+    final filterCategories = provider.categories
+        .where((c) => primaryCategoryIds.contains(c.id))
+        .toList();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Local Repair Pros'),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                decoration: BoxDecoration(
+                  color: (isLive ? AppColors.success : AppColors.warning)
+                      .withAlpha(24),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      isLive ? Icons.cloud_done_rounded : Icons.cloud_off_rounded,
+                      size: 13,
+                      color: isLive ? AppColors.success : AppColors.warning,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      isLive ? 'Firebase' : 'Sample',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: isLive ? AppColors.success : AppColors.warning,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Container(
+            color: theme.colorScheme.surface,
+            padding: const EdgeInsets.fromLTRB(
+              AppConstants.spacingMd,
+              12,
+              AppConstants.spacingMd,
+              12,
+            ),
+            child: Column(
+              children: [
+                TextField(
+                  controller: _searchController,
+                  onChanged: (value) => setState(() => _query = value),
+                  decoration: InputDecoration(
+                    hintText: 'Search shop, specialty, or area...',
+                    prefixIcon: Icon(
+                      Icons.search_rounded,
+                      color: theme.colorScheme.primary,
+                    ),
+                    suffixIcon: _query.isNotEmpty
+                        ? IconButton(
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => _query = '');
+                            },
+                            icon: const Icon(Icons.close_rounded),
+                          )
+                        : null,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      FilterChip(
+                        label: const Text('All'),
+                        selected: _selectedCategoryId == null,
+                        onSelected: (_) =>
+                            setState(() => _selectedCategoryId = null),
+                      ),
+                      const SizedBox(width: 8),
+                      ...filterCategories.map(
+                        (category) => Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: FilterChip(
+                            label: Text(category.name.split(' ').first),
+                            selected: _selectedCategoryId == category.id,
+                            onSelected: (selected) => setState(
+                              () => _selectedCategoryId =
+                                  selected ? category.id : null,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Divider(color: theme.colorScheme.outline, height: 1),
+          if (!isLive)
+            Container(
+              width: double.infinity,
+              color: theme.colorScheme.primaryContainer.withAlpha(150),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppConstants.spacingMd,
+                vertical: 9,
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.info_outline_rounded,
+                    size: 16,
+                    color: theme.colorScheme.primary,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      provider.localRepairsNotice ??
+                          'Showing sample local pros. Connect Firestore `local_repairs` for live listings.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onPrimaryContainer,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          Expanded(
+            child: provider.isLocalRepairsLoading
+                ? const Center(child: CircularProgressIndicator())
+                : RefreshIndicator(
+                    onRefresh: () => provider.refreshLocalRepairs(),
+                    child: filtered.isEmpty
+                        ? ListView(
+                            children: const [
+                              SizedBox(height: 80),
+                              EmptyStateView(
+                                icon: Icons.store_mall_directory_outlined,
+                                title: 'No matching repair pros',
+                                message:
+                                    'Try clearing the search or switching the category filter.',
+                              ),
+                            ],
+                          )
+                        : ListView.separated(
+                            padding: const EdgeInsets.all(
+                              AppConstants.spacingMd,
+                            ),
+                            itemCount: filtered.length,
+                            separatorBuilder: (_, __) =>
+                                const SizedBox(height: 12),
+                            itemBuilder: (context, index) {
+                              final place = filtered[index];
+                              final category =
+                                  provider.categoryById(place.categoryId);
+                              return LocalRepairCard(
+                                place: place,
+                                category: category,
+                                onTap: () => _showPlaceDetails(
+                                  context,
+                                  place,
+                                  category,
+                                ),
+                              );
+                            },
+                          ),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DetailInfoRow extends StatelessWidget {
+  const _DetailInfoRow({
+    required this.icon,
+    required this.label,
+    this.tint,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color? tint;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = tint ?? theme.colorScheme.primary;
+    return Row(
+      children: [
+        Icon(icon, size: 18, color: color),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            label,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: tint ?? theme.colorScheme.onSurface,
+              fontWeight: tint != null ? FontWeight.w600 : FontWeight.w400,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
