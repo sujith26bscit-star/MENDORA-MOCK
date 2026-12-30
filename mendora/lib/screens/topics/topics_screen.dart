@@ -9,6 +9,7 @@ import '../../providers/mendora_provider.dart';
 import '../../widgets/common/empty_state_view.dart';
 import '../../widgets/guide_card.dart';
 import '../guide_detail/guide_detail_screen.dart';
+import '../tutorials/tutorials_screen.dart';
 import 'topic_guides_screen.dart';
 
 class TopicsScreen extends StatefulWidget {
@@ -217,19 +218,29 @@ class _TopicsScreenState extends State<TopicsScreen> {
                         child: Row(
                           children: [
                             Icon(
-                              Icons.explore_outlined,
+                              Icons.school_rounded,
                               color: theme.colorScheme.primary,
                               size: 22,
                             ),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
-                                AppStrings.topicsSubtitle,
+                                'New to DIY? Explore tutorials & safety lessons.',
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   color: theme.colorScheme.onPrimaryContainer,
-                                  fontWeight: FontWeight.w500,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
+                            ),
+                            TextButton(
+                              onPressed: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => const TutorialsScreen(),
+                                  ),
+                                );
+                              },
+                              child: const Text('Learn'),
                             ),
                           ],
                         ),

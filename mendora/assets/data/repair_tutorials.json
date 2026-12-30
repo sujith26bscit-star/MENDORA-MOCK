@@ -1,0 +1,272 @@
+{
+  "tutorials": [
+    {
+      "id": "basics-toolkit",
+      "categoryId": "basics",
+      "title": "Build Your Essential Home Repair Toolkit",
+      "summary": "Learn which versatile hand tools solve 90% of everyday repairs safely and affordably.",
+      "level": "Beginner",
+      "durationMinutes": 6,
+      "icon": "handyman",
+      "colorHex": "#1565C0",
+      "learningOutcomes": [
+        "Pick the right screwdriver size to avoid stripping screws",
+        "Know when to use adjustable wrenches vs pliers",
+        "Assemble a compact, budget-friendly safety kit"
+      ],
+      "lessons": [
+        {
+          "order": 1,
+          "title": "Match your driver tip to the screw",
+          "content": "Most stripped screws happen because a small Phillips tip slips inside a larger recess. Press firmly straight down and stop immediately if the tip begins to cam out.",
+          "keyTakeaway": "A multi-bit magnetic screwdriver with PH1, PH2, flat, and hex bits handles almost every household fastener."
+        },
+        {
+          "order": 2,
+          "title": "Grip smart with wrenches & pliers",
+          "content": "Use adjustable wrenches on flat hex nuts—position the movable jaw so force pushes against the solid fixed jaw. Save tongue-and-groove pliers for rounded pipes and fittings.",
+          "keyTakeaway": "Always tighten snug, then add a gentle quarter-turn. Overtightening cracks plastic threads and brass compression nuts."
+        },
+        {
+          "order": 3,
+          "title": "Pack basic diagnostics & lighting",
+          "content": "A bright headlamp keeps both hands free under sinks and inside fuse panels. Pair it with a non-contact voltage tester, measuring tape, and microfiber cloths."
+        },
+        {
+          "order": 4,
+          "title": "Prioritize personal protection",
+          "content": "Keep clear safety glasses, nitrile grip gloves, and a dust mask right on top of your toolbox so protective gear is never skipped for 'quick' fixes.",
+          "warning": "Never improvise with kitchen knives or metal needles near electrical contacts or batteries."
+        }
+      ],
+      "quizQuestion": "Why do screws most commonly get stripped during DIY repairs?",
+      "quizOptions": [
+        "Using the wrong size or poorly seated screwdriver tip",
+        "Turning the screw too slowly",
+        "Cleaning dust off the screw head first"
+      ],
+      "correctOptionIndex": 0,
+      "quizExplanation": "A mismatched or angled driver tip slips out of the slot and shears away the soft metal edges."
+    },
+    {
+      "id": "mobile-diagnostics",
+      "categoryId": "mobile",
+      "title": "Smartphone Troubleshooting & Care Fundamentals",
+      "summary": "Diagnose charging, battery, speaker, and heat issues before paying for a part swap.",
+      "level": "Beginner",
+      "durationMinutes": 8,
+      "icon": "smartphone",
+      "colorHex": "#1565C0",
+      "learningOutcomes": [
+        "Separate cable/lint faults from true battery failure",
+        "Extend lithium-ion battery lifespan with smart charging",
+        "Recognize urgent signs of swollen batteries"
+      ],
+      "lessons": [
+        {
+          "order": 1,
+          "title": "Rule out the simple causes first",
+          "content": "When a phone charges intermittently, test a different wall brick and certified cable before assuming the battery or USB port is broken. Compacted lint is the #1 culprit behind loose cables.",
+          "keyTakeaway": "Power off completely and use only wooden or plastic tools to gently loosen debris inside ports."
+        },
+        {
+          "order": 2,
+          "title": "Manage heat to protect battery chemistry",
+          "content": "High heat accelerates lithium battery aging. Avoid fast-charging under pillows, inside hot parked cars, or while running heavy 3D games."
+        },
+        {
+          "order": 3,
+          "title": "Audit runaway background apps",
+          "content": "Check Battery Usage stats for apps draining power with zero screen time. Updating or restricting misbehaving apps often restores hours of standby life."
+        },
+        {
+          "order": 4,
+          "title": "Spot hazardous battery swelling",
+          "content": "If the screen lifts along one edge, the back feels spongy, or the phone rocks on a flat desk, stop charging immediately and seek professional disposal.",
+          "warning": "Never puncture, bend, or attempt to tape down a swollen lithium-ion battery."
+        }
+      ],
+      "quizQuestion": "What should you do FIRST if your phone charging cable feels loose and won't click in?",
+      "quizOptions": [
+        "Replace the entire motherboard",
+        "Power off and check the port for compacted lint using a non-metal toothpick",
+        "Insert a sewing needle to push the pins back"
+      ],
+      "correctOptionIndex": 1,
+      "quizExplanation": "Compacted pocket lint blocks the plug from seating fully; metal objects can short or damage delicate contacts."
+    },
+    {
+      "id": "laptop-maintenance",
+      "categoryId": "laptop",
+      "title": "Laptop Thermal & Battery Longevity Guide",
+      "summary": "Keep fans quiet, temps cool, and storage snappy with a simple 15-minute routine.",
+      "level": "Intermediate",
+      "durationMinutes": 9,
+      "icon": "laptop",
+      "colorHex": "#1D4ED8",
+      "learningOutcomes": [
+        "Spot thermal throttling vs software slowdown",
+        "Clean vents safely without spinning fan bearings",
+        "Diagnose power-adapter vs motherboard charging faults"
+      ],
+      "lessons": [
+        {
+          "order": 1,
+          "title": "Understand airflow paths",
+          "content": "Most laptops pull cool air through bottom slots and exhaust hot air near the rear hinge. Fabrics like beds and sofas choke intake vents and spike CPU temperatures quickly.",
+          "keyTakeaway": "Always run heavy workloads on a hard, flat desk or ventilated stand."
+        },
+        {
+          "order": 2,
+          "title": "Use compressed air safely",
+          "content": "Shut down completely, keep the compressed air can upright to avoid spraying propellant liquid, and fire short controlled bursts across vents rather than holding the fan spinning fast.",
+          "warning": "Over-spinning a cooling fan with compressed air can generate back-voltage and wear out its bearings."
+        },
+        {
+          "order": 3,
+          "title": "Maintain SSD headroom",
+          "content": "Solid-state drives slow noticeably when more than 85–90% full. Keeping at least 15% free space helps caching, updates, and overall responsiveness."
+        },
+        {
+          "order": 4,
+          "title": "Try a power controller reset",
+          "content": "When a laptop refuses to wake or charge despite a good outlet, shut down, unplug everything, and hold the power button for 20 seconds to drain residual static charge."
+        }
+      ],
+      "quizQuestion": "How much free storage space should you ideally keep on an SSD for healthy speed?",
+      "quizOptions": [
+        "At least 15%",
+        "Exactly 100 MB",
+        "Free space does not affect SSD performance"
+      ],
+      "correctOptionIndex": 0,
+      "quizExplanation": "Modern SSDs rely on free blocks for wear-leveling and fast write caching."
+    },
+    {
+      "id": "electrical-safety",
+      "categoryId": "electrical",
+      "title": "Home Electrical Safety & Breaker Basics",
+      "summary": "Know how circuits, GFCI outlets, and voltage testers protect you during everyday checks.",
+      "level": "Beginner",
+      "durationMinutes": 7,
+      "icon": "bolt",
+      "colorHex": "#0284C7",
+      "learningOutcomes": [
+        "Distinguish overloaded breakers from GFCI trips",
+        "Use a non-contact voltage tester correctly",
+        "Know exactly when to call a licensed electrician"
+      ],
+      "lessons": [
+        {
+          "order": 1,
+          "title": "Always test before you touch",
+          "content": "Flipping a wall switch only interrupts power locally—confirm the circuit breaker is OFF and verify zero voltage with a tested non-contact tester before handling any fixture parts.",
+          "keyTakeaway": "Test your voltage tester on a known live outlet before and after checking your work area."
+        },
+        {
+          "order": 2,
+          "title": "Understand GFCI protection",
+          "content": "One GFCI outlet (with TEST/RESET buttons) in a bathroom, kitchen, or garage often protects several standard outlets downstream. Pressing RESET can restore power to an entire room."
+        },
+        {
+          "order": 3,
+          "title": "Respect warning signs",
+          "content": "Warm switch plates, buzzing sounds, flickering lights under load, scorch marks, or breakers that trip repeatedly signal hazards inside the wall.",
+          "warning": "Stop DIY work immediately and hire a licensed electrician if you notice burning smells, sparks, or repeated breaker trips."
+        }
+      ],
+      "quizQuestion": "Why should you check nearby bathroom or garage GFCI outlets when a regular outlet goes dead?",
+      "quizOptions": [
+        "A single tripped GFCI can shut off downstream outlets on the same circuit",
+        "GFCI outlets boost Wi-Fi signal",
+        "They control water pressure"
+      ],
+      "correctOptionIndex": 0,
+      "quizExplanation": "Downstream outlets wired from a GFCI's load terminals lose power whenever the GFCI trips."
+    },
+    {
+      "id": "plumbing-fundamentals",
+      "categoryId": "plumbing",
+      "title": "Stop Leaks Fast: Valves, Seals & Traps",
+      "summary": "Master home water shut-offs, rubber gaskets, and P-traps to handle leaks with confidence.",
+      "level": "Beginner",
+      "durationMinutes": 8,
+      "icon": "plumbing",
+      "colorHex": "#0D9488",
+      "learningOutcomes": [
+        "Locate main and fixture shut-off valves before emergencies",
+        "Understand how P-traps block sewer gas odors",
+        "Choose mechanical clearing over harsh chemicals"
+      ],
+      "lessons": [
+        {
+          "order": 1,
+          "title": "Know your shut-off valves",
+          "content": "Every sink and toilet should have local shut-off valves underneath. Practice turning them gently clockwise once a year so they don't seize when you need them most.",
+          "keyTakeaway": "Know where your home's main water shut-off valve is located before an emergency leak ever happens."
+        },
+        {
+          "order": 2,
+          "title": "How the curved P-trap works",
+          "content": "The U-shaped bend under every sink holds a small plug of water that blocks sewer gases from entering your room. Placing a bucket beneath before loosening slip nuts keeps floors dry."
+        },
+        {
+          "order": 3,
+          "title": "Avoid harsh chemical drain cleaners",
+          "content": "Caustic liquids generate heat, erode older rubber seals and PVC glue, and create splash risks if you later open the trap. Plastic drain snakes safely pull clogs right out.",
+          "warning": "Never combine chemical drain cleaners with vinegar, bleach, or boiling water."
+        }
+      ],
+      "quizQuestion": "What is the primary purpose of the curved P-trap under your sink?",
+      "quizOptions": [
+        "To trap water that blocks sewer odors from rising indoors",
+        "To heat cold tap water automatically",
+        "To increase water pressure to the faucet"
+      ],
+      "correctOptionIndex": 0,
+      "quizExplanation": "The water seal sitting in the curved bend prevents smelly and harmful sewer gases from entering your home."
+    },
+    {
+      "id": "vehicle-readiness",
+      "categoryId": "vehicle",
+      "title": "Monthly Car Health & Emergency Readiness",
+      "summary": "Prevent roadside surprises with quick checks on battery health, tires, lights, and fluids.",
+      "level": "Intermediate",
+      "durationMinutes": 10,
+      "icon": "directions_car",
+      "colorHex": "#334155",
+      "learningOutcomes": [
+        "Find the correct cold tire PSI (not the sidewall max)",
+        "Remember the safe jumper-cable attachment sequence",
+        "Spot early battery and wiper wear before trips"
+      ],
+      "lessons": [
+        {
+          "order": 1,
+          "title": "Always read the door-jamb tire sticker",
+          "content": "The PSI printed on a tire's sidewall is the maximum safe limit, not the ideal pressure. Use the vehicle sticker inside the driver's door jamb and check while tires are cold.",
+          "keyTakeaway": "Proper PSI improves braking grip, fuel economy, and even tread wear."
+        },
+        {
+          "order": 2,
+          "title": "Keep the jump-start order safe",
+          "content": "Connect RED (+ dead) → RED (+ donor) → BLACK (− donor) → BLACK (unpainted metal ground away from the dead battery). Remove in exact reverse order to minimize spark risk.",
+          "warning": "Never attach the final black clamp directly to the negative post of a dead battery—sparks can ignite vented hydrogen gas."
+        },
+        {
+          "order": 3,
+          "title": "Check wipers, lights & warning lamps",
+          "content": "Test turn signals, brake lights, and hazard flashers monthly. Swap rubber wiper blades as soon as they streak, chatter, or tear along the edge."
+        }
+      ],
+      "quizQuestion": "Where should the FINAL black jumper clamp be attached during a car jump-start?",
+      "quizOptions": [
+        "Directly to the dead battery's negative (−) post",
+        "To unpainted metal on the dead car's engine block/chassis away from the battery",
+        "To the red positive (+) terminal"
+      ],
+      "correctOptionIndex": 1,
+      "quizExplanation": "Grounding away from the dead battery keeps any final spark safely clear of potential battery gas."
+    }
+  ]
+}

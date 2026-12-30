@@ -6,6 +6,7 @@ import '../models/local_repair_place.dart';
 import '../models/repair_category.dart';
 import '../models/repair_comment.dart';
 import '../models/repair_guide.dart';
+import '../models/repair_tutorial.dart';
 import '../models/user_profile.dart';
 import '../services/auth_service.dart';
 import '../services/comment_service.dart';
@@ -13,6 +14,7 @@ import '../services/guide_repository.dart';
 import '../services/local_repair_service.dart';
 import '../services/location_service.dart';
 import '../services/recommendation_service.dart';
+import '../services/tutorial_repository.dart';
 import '../services/work_log_service.dart';
 
 class MendoraProvider extends ChangeNotifier {
@@ -24,6 +26,7 @@ class MendoraProvider extends ChangeNotifier {
     LocalRepairService? localRepairService,
     LocationService? locationService,
     CommentService? commentService,
+    TutorialRepository? tutorialRepository,
   })  : _guideRepository = guideRepository ?? GuideRepository(),
         _workLogService = workLogService ?? SqliteWorkLogService(),
         _recommendationService =
@@ -32,7 +35,8 @@ class MendoraProvider extends ChangeNotifier {
         _localRepairService =
             localRepairService ?? const SampleLocalRepairService(),
         _locationService = locationService ?? const GeolocatorLocationService(),
-        _commentService = commentService ?? SqliteCommentService();
+        _commentService = commentService ?? SqliteCommentService(),
+        _tutorialRepository = tutorialRepository ?? TutorialRepository();
 
   static const String _themeModeKey = 'theme_mode';
   static const String _onboardingKey = 'has_seen_onboarding';
@@ -40,6 +44,7 @@ class MendoraProvider extends ChangeNotifier {
   static const String _userLocalRepairsKey = 'user_submitted_local_repairs';
   static const String _favoriteLocalRepairsKey = 'favorite_local_repair_ids';
   static const String _userRatingsKey = 'user_ratings_json';
+  static const String _completedTutorialsKey = 'completed_tutorial_ids';
 
   final GuideRepository _guideRepository;
   final WorkLogService _workLogService;
@@ -48,12 +53,15 @@ class MendoraProvider extends ChangeNotifier {
   final LocalRepairService _localRepairService;
   final LocationService _locationService;
   final CommentService _commentService;
+  final TutorialRepository _tutorialRepository;
 
   bool _isLoading = true;
   String? _errorMessage;
 
   List<RepairCategory> _categories = const [];
   List<RepairGuide> _guides = const [];
+  List<RepairTutorial> _tutorials = const [];
+  final Set<String> _completedTutorialIds = {};
   final Map<String, ActiveRepair> _activeRepairs = {};
   List<CompletedWork> _completedWorks = [];
   final Set<String> _bookmarkedGuideIds = {};
@@ -78,6 +86,10 @@ class MendoraProvider extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   List<RepairCategory> get categories => _categories;
   List<RepairGuide> get guides => _guides;
+  List<RepairTutorial> get tutorials => List.unmodifiable(_tutorials);
+  Set<String> get completedTutorialIds =>
+      Set.unmodifiable(_completedTutorialIds);
+  int get completedTutorialsCount => _completedTutorialIds.length;
   List<CompletedWork> get completedWorks => List.unmodifiable(_completedWorks);
   Set<String> get bookmarkedGuideIds => Set.unmodifiable(_bookmarkedGuideIds);
   Set<String> get favoriteLocalRepairIds =>
@@ -214,6 +226,15 @@ class MendoraProvider extends ChangeNotifier {
       await refreshLocalRepairs();
 
       _comments = await _commentService.fetchAllComments();
+
+      _tutorials = await _tutorialRepository.loadTutorials();
+      final savedTutorials =
+          await _workLogService.fetchPreference(_completedTutorialsKey);
+      _completedTutorialIds.clear();
+      if (savedTutorials != null && savedTutorials.isNotEmpty) {
+        final decoded = jsonDecode(savedTutorials) as List<dynamic>;
+        _completedTutorialIds.addAll(decoded.map((item) => item.toString()));
+      }
 
       final savedRatings =
           await _workLogService.fetchPreference(_userRatingsKey);
@@ -786,6 +807,23 @@ class MendoraProvider extends ChangeNotifier {
     await _workLogService.savePreference(
       _userRatingsKey,
       jsonEncode(_userRatings),
+    );
+    notifyListeners();
+  }
+
+  bool isTutorialCompleted(String tutorialId) =>
+      _completedTutorialIds.contains(tutorialId);
+
+  Future<void> toggleTutorialCompleted(String tutorialId) async {
+    if (_completedTutorialIds.contains(tutorialId)) {
+      _completedTutorialIds.remove(tutorialId);
+    } else {
+      _completedTutorialIds.add(tutorialId);
+    }
+    final sorted = _completedTutorialIds.toList()..sort();
+    await _workLogService.savePreference(
+      _completedTutorialsKey,
+      jsonEncode(sorted),
     );
     notifyListeners();
   }

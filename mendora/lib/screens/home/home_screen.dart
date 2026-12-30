@@ -23,6 +23,7 @@ import '../local_repairs/local_repairs_screen.dart';
 import '../local_repairs/submit_recommendation_screen.dart';
 import '../profile/edit_profile_screen.dart';
 import '../topics/topic_guides_screen.dart';
+import '../tutorials/tutorials_screen.dart';
 
 enum _HomeFilter { all, quickFixes, easy, saved }
 
@@ -568,6 +569,98 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ],
+
+              // Learning Hub & Tutorials banner
+              if (provider.tutorials.isNotEmpty)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppConstants.spacingMd,
+                    AppConstants.spacingLg,
+                    AppConstants.spacingMd,
+                    0,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primaryContainer.withAlpha(
+                          isDark ? 160 : 210,
+                        ),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: theme.colorScheme.primary.withAlpha(55),
+                        ),
+                      ),
+                      child: Material(
+                        color: Colors.transparent,
+                        borderRadius: BorderRadius.circular(18),
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const TutorialsScreen(),
+                              ),
+                            );
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 44,
+                                  height: 44,
+                                  decoration: BoxDecoration(
+                                    color: theme.colorScheme.primary,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Icon(
+                                    Icons.school_rounded,
+                                    color: isDark
+                                        ? const Color(0xFF0A1D3B)
+                                        : Colors.white,
+                                    size: 22,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Repair Tutorials & Learning',
+                                        style: theme.textTheme.titleSmall
+                                            ?.copyWith(
+                                          color: theme
+                                              .colorScheme.onPrimaryContainer,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        '${provider.completedTutorialsCount}/${provider.tutorials.length} completed • Bite-sized lessons & quizzes',
+                                        style:
+                                            theme.textTheme.bodySmall?.copyWith(
+                                          color: theme
+                                              .colorScheme.onPrimaryContainer,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.arrow_forward_rounded,
+                                  size: 20,
+                                  color: theme.colorScheme.primary,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
 
               // Local repair recommendations from Firebase Firestore (or sample fallback)
               if (provider.localRepairs.isNotEmpty) ...[
