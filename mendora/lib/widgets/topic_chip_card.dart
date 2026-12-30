@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../core/constants/app_constants.dart';
 import '../core/theme/app_colors.dart';
 import '../core/utils/icon_mapper.dart';
 import '../models/repair_category.dart';
@@ -21,60 +20,75 @@ class TopicChipCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final color = AppColors.fromHex(category.colorHex);
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppConstants.radiusMd),
-        side: BorderSide(
-          color: isFocused ? color : theme.colorScheme.outline,
+    return Container(
+      decoration: BoxDecoration(
+        color: isFocused
+            ? (isDark ? AppColors.primaryContainerDark : AppColors.primaryContainerLight)
+            : theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isFocused ? theme.colorScheme.primary : theme.colorScheme.outline,
           width: isFocused ? 1.5 : 1,
         ),
+        boxShadow: isDark ? null : AppColors.cardShadowLight,
       ),
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: color.withAlpha(28),
-                      borderRadius: BorderRadius.circular(10),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(9),
+                      decoration: BoxDecoration(
+                        color: isFocused
+                            ? theme.colorScheme.primary
+                            : color.withAlpha(isDark ? 55 : 22),
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                      child: Icon(
+                        IconMapper.fromName(category.icon),
+                        color: isFocused
+                            ? (isDark ? const Color(0xFF0A1D3B) : Colors.white)
+                            : (isDark ? Colors.white : color),
+                        size: 20,
+                      ),
                     ),
-                    child: Icon(
-                      IconMapper.fromName(category.icon),
-                      color: color,
-                      size: 20,
-                    ),
+                    if (isFocused)
+                      Icon(
+                        Icons.star_rounded,
+                        size: 18,
+                        color: theme.colorScheme.primary,
+                      ),
+                  ],
+                ),
+                const Spacer(),
+                Text(
+                  category.name,
+                  style: theme.textTheme.titleSmall,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '$guideCount ${guideCount == 1 ? 'guide' : 'guides'}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: isFocused ? theme.colorScheme.primary : null,
                   ),
-                  if (isFocused)
-                    Icon(
-                      Icons.star_rounded,
-                      size: 18,
-                      color: color,
-                    ),
-                ],
-              ),
-              const Spacer(),
-              Text(
-                category.name,
-                style: theme.textTheme.titleSmall,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 2),
-              Text(
-                '$guideCount ${guideCount == 1 ? 'guide' : 'guides'}',
-                style: theme.textTheme.bodySmall,
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

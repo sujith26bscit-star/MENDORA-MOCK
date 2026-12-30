@@ -31,132 +31,179 @@ class GuideCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final categoryColor = category != null
         ? AppColors.fromHex(category!.colorHex)
         : theme.colorScheme.primary;
     final progress = activeRepair?.progressFor(guide.steps.length) ?? 0;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(AppConstants.spacingMd),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: categoryColor.withAlpha(28),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      IconMapper.fromName(category?.icon ?? 'handyman'),
-                      color: categoryColor,
-                      size: 22,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          category?.name ?? 'Repair',
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: categoryColor,
-                          ),
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: theme.colorScheme.outline),
+        boxShadow: isDark ? null : AppColors.cardShadowLight,
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(AppConstants.spacingMd),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 46,
+                      height: 46,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            categoryColor.withAlpha(isDark ? 65 : 32),
+                            categoryColor.withAlpha(isDark ? 35 : 14),
+                          ],
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          guide.title,
-                          style: theme.textTheme.titleMedium,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
+                        borderRadius: BorderRadius.circular(13),
+                        border: Border.all(
+                          color: categoryColor.withAlpha(isDark ? 70 : 38),
                         ),
-                      ],
-                    ),
-                  ),
-                  if (onToggleBookmark != null)
-                    IconButton(
-                      onPressed: onToggleBookmark,
-                      visualDensity: VisualDensity.compact,
-                      tooltip: isBookmarked ? 'Remove bookmark' : 'Save guide',
-                      icon: Icon(
-                        isBookmarked
-                            ? Icons.bookmark_rounded
-                            : Icons.bookmark_outline_rounded,
-                        color: isBookmarked
-                            ? theme.colorScheme.secondary
-                            : theme.textTheme.bodySmall?.color,
+                      ),
+                      child: Icon(
+                        IconMapper.fromName(category?.icon ?? 'handyman'),
+                        color: isDark ? Colors.white : categoryColor,
+                        size: 22,
                       ),
                     ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Text(
-                guide.summary,
-                style: theme.textTheme.bodyMedium,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  DifficultyBadge(difficulty: guide.difficulty),
-                  _MetaPill(
-                    icon: Icons.schedule_rounded,
-                    text: DateFormatter.formatDurationMinutes(
-                      guide.estimatedMinutes,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: categoryColor.withAlpha(isDark ? 45 : 18),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              category?.name ?? 'Repair',
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                fontSize: 11,
+                                color: isDark
+                                    ? const Color(0xFF93C5FD)
+                                    : categoryColor,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            guide.title,
+                            style: theme.textTheme.titleMedium,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  _MetaPill(
-                    icon: Icons.savings_outlined,
-                    text: '~\$${guide.estimatedSavings.round()} saved',
-                  ),
-                  if (isCompleted)
-                    const _MetaPill(
-                      icon: Icons.check_circle_rounded,
-                      text: 'Done',
-                      tint: AppColors.success,
-                    ),
-                ],
-              ),
-              if (activeRepair != null && progress > 0) ...[
+                    if (onToggleBookmark != null)
+                      IconButton(
+                        onPressed: onToggleBookmark,
+                        visualDensity: VisualDensity.compact,
+                        tooltip:
+                            isBookmarked ? 'Remove bookmark' : 'Save guide',
+                        icon: Icon(
+                          isBookmarked
+                              ? Icons.bookmark_rounded
+                              : Icons.bookmark_outline_rounded,
+                          color: isBookmarked
+                              ? theme.colorScheme.primary
+                              : theme.textTheme.bodySmall?.color,
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  guide.summary,
+                  style: theme.textTheme.bodyMedium,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: LinearProgressIndicator(
-                          value: progress,
-                          minHeight: 7,
-                          backgroundColor:
-                              theme.colorScheme.surfaceContainerHighest,
-                          color: categoryColor,
-                        ),
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          DifficultyBadge(difficulty: guide.difficulty),
+                          _MetaPill(
+                            icon: Icons.schedule_rounded,
+                            text: DateFormatter.formatDurationMinutes(
+                              guide.estimatedMinutes,
+                            ),
+                          ),
+                          _MetaPill(
+                            icon: Icons.savings_outlined,
+                            text: '~\$${guide.estimatedSavings.round()} saved',
+                          ),
+                          if (isCompleted)
+                            const _MetaPill(
+                              icon: Icons.check_circle_rounded,
+                              text: 'Done',
+                              tint: AppColors.success,
+                            ),
+                        ],
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Text(
-                      '${activeRepair!.completedSteps.length}/${guide.steps.length} steps',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: theme.textTheme.bodySmall?.color?.withAlpha(160),
+                      size: 20,
                     ),
                   ],
                 ),
+                if (activeRepair != null && progress > 0) ...[
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: LinearProgressIndicator(
+                            value: progress,
+                            minHeight: 7,
+                            backgroundColor:
+                                theme.colorScheme.primaryContainer,
+                            color: theme.colorScheme.primary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        '${activeRepair!.completedSteps.length}/${guide.steps.length} steps',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

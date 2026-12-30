@@ -6,28 +6,30 @@ class AppTypography {
   static TextTheme textTheme(Color primary, Color secondary) {
     return TextTheme(
       headlineMedium: TextStyle(
-        fontSize: 26,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.4,
+        fontSize: 25,
+        fontWeight: FontWeight.w800,
+        letterSpacing: -0.5,
         color: primary,
-        height: 1.2,
+        height: 1.18,
       ),
       headlineSmall: TextStyle(
-        fontSize: 21,
+        fontSize: 20,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.3,
+        color: primary,
+        height: 1.24,
+      ),
+      titleLarge: TextStyle(
+        fontSize: 17.5,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.2,
         color: primary,
         height: 1.25,
       ),
-      titleLarge: TextStyle(
-        fontSize: 18,
-        fontWeight: FontWeight.w700,
-        color: primary,
-        height: 1.25,
-      ),
       titleMedium: TextStyle(
-        fontSize: 15.5,
+        fontSize: 15,
         fontWeight: FontWeight.w600,
+        letterSpacing: -0.1,
         color: primary,
         height: 1.3,
       ),
@@ -41,7 +43,7 @@ class AppTypography {
         fontSize: 15,
         fontWeight: FontWeight.w400,
         color: primary,
-        height: 1.45,
+        height: 1.48,
       ),
       bodyMedium: TextStyle(
         fontSize: 13.5,
@@ -51,19 +53,20 @@ class AppTypography {
       ),
       bodySmall: TextStyle(
         fontSize: 12,
-        fontWeight: FontWeight.w400,
+        fontWeight: FontWeight.w500,
         color: secondary,
         height: 1.35,
       ),
       labelLarge: TextStyle(
         fontSize: 14,
         fontWeight: FontWeight.w600,
+        letterSpacing: 0.1,
         color: primary,
       ),
       labelMedium: TextStyle(
         fontSize: 12,
         fontWeight: FontWeight.w600,
-        letterSpacing: 0.2,
+        letterSpacing: 0.15,
         color: secondary,
       ),
     );

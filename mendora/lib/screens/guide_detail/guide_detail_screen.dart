@@ -6,7 +6,6 @@ import '../../core/utils/date_formatter.dart';
 import '../../core/utils/icon_mapper.dart';
 import '../../models/repair_guide.dart';
 import '../../providers/mendora_provider.dart';
-import '../../widgets/common/difficulty_badge.dart';
 import '../../widgets/common/empty_state_view.dart';
 import '../../widgets/step_tile.dart';
 
@@ -68,6 +67,7 @@ class GuideDetailScreen extends StatelessWidget {
     }
 
     final category = provider.categoryById(guide.categoryId);
+    final isDark = theme.brightness == Brightness.dark;
     final categoryColor = category != null
         ? AppColors.fromHex(category.colorHex)
         : theme.colorScheme.primary;
@@ -87,7 +87,7 @@ class GuideDetailScreen extends StatelessWidget {
               isBookmarked
                   ? Icons.bookmark_rounded
                   : Icons.bookmark_outline_rounded,
-              color: isBookmarked ? theme.colorScheme.secondary : null,
+              color: isBookmarked ? theme.colorScheme.primary : null,
             ),
           ),
         ],
@@ -95,17 +95,24 @@ class GuideDetailScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppConstants.spacingMd,
-          AppConstants.spacingSm,
           AppConstants.spacingMd,
-          100,
+          AppConstants.spacingMd,
+          104,
         ),
         children: [
           Container(
-            padding: const EdgeInsets.all(AppConstants.spacingMd),
+            padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: categoryColor.withAlpha(24),
-              borderRadius: BorderRadius.circular(AppConstants.radiusLg),
-              border: Border.all(color: categoryColor.withAlpha(70)),
+              gradient:
+                  isDark ? AppColors.heroGradientDark : AppColors.heroGradient,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withAlpha(isDark ? 70 : 58),
+                  blurRadius: 18,
+                  offset: const Offset(0, 6),
+                ),
+              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -115,12 +122,12 @@ class GuideDetailScreen extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: categoryColor,
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(
                         IconMapper.fromName(category?.icon ?? 'handyman'),
-                        color: Colors.white,
+                        color: categoryColor,
                         size: 22,
                       ),
                     ),
@@ -131,17 +138,40 @@ class GuideDetailScreen extends StatelessWidget {
                         runSpacing: 6,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          DifficultyBadge(difficulty: guide.difficulty),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              guide.difficulty.label,
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                          ),
                           Text(
                             DateFormatter.formatDurationMinutes(
                               guide.estimatedMinutes,
                             ),
-                            style: theme.textTheme.labelMedium,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white.withAlpha(235),
+                            ),
                           ),
                           Text(
                             '~\$${guide.estimatedSavings.round()} saved',
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: AppColors.success,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white.withAlpha(245),
                             ),
                           ),
                         ],
@@ -149,12 +179,28 @@ class GuideDetailScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 14),
-                Text(guide.title, style: theme.textTheme.headlineSmall),
+                const SizedBox(height: 16),
+                Text(
+                  guide.title,
+                  style: const TextStyle(
+                    fontSize: 21,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.3,
+                    color: Colors.white,
+                    height: 1.2,
+                  ),
+                ),
                 const SizedBox(height: 6),
-                Text(guide.summary, style: theme.textTheme.bodyMedium),
+                Text(
+                  guide.summary,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    color: Colors.white.withAlpha(225),
+                    height: 1.4,
+                  ),
+                ),
                 if (activeRepair != null) ...[
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 16),
                   Row(
                     children: [
                       Expanded(
@@ -163,17 +209,18 @@ class GuideDetailScreen extends StatelessWidget {
                           child: LinearProgressIndicator(
                             value: progress,
                             minHeight: 8,
-                            backgroundColor:
-                                theme.colorScheme.surfaceContainerHighest,
-                            color: categoryColor,
+                            backgroundColor: Colors.white.withAlpha(55),
+                            color: Colors.white,
                           ),
                         ),
                       ),
                       const SizedBox(width: 10),
                       Text(
                         '${completedSteps.length}/${guide.steps.length}',
-                        style: theme.textTheme.labelMedium?.copyWith(
+                        style: const TextStyle(
+                          fontSize: 12,
                           fontWeight: FontWeight.w700,
+                          color: Colors.white,
                         ),
                       ),
                     ],
@@ -294,6 +341,15 @@ class GuideDetailScreen extends StatelessWidget {
             border: Border(
               top: BorderSide(color: theme.colorScheme.outline),
             ),
+            boxShadow: isDark
+                ? null
+                : [
+                    BoxShadow(
+                      color: const Color(0xFF0F172A).withAlpha(12),
+                      blurRadius: 12,
+                      offset: const Offset(0, -3),
+                    ),
+                  ],
           ),
           child: FilledButton.icon(
             onPressed: () => _showCompletionSheet(context, provider, guide),

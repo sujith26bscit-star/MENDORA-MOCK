@@ -55,12 +55,14 @@ class _TopicGuidesScreenState extends State<TopicGuidesScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
+          Container(
+            width: double.infinity,
+            color: theme.colorScheme.surface,
             padding: const EdgeInsets.fromLTRB(
               AppConstants.spacingMd,
-              4,
+              12,
               AppConstants.spacingMd,
-              AppConstants.spacingSm,
+              12,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,6 +102,7 @@ class _TopicGuidesScreenState extends State<TopicGuidesScreen> {
               ],
             ),
           ),
+          Divider(color: theme.colorScheme.outline, height: 1),
           Expanded(
             child: filtered.isEmpty
                 ? const EmptyStateView(

@@ -129,14 +129,23 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 10),
           Card(
             child: ListTile(
-              leading: const Icon(
-                Icons.delete_sweep_outlined,
-                color: AppColors.danger,
+              leading: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.danger.withAlpha(22),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  Icons.delete_sweep_outlined,
+                  color: AppColors.danger,
+                  size: 20,
+                ),
               ),
               title: const Text('Clear work history'),
               subtitle: const Text(
                 'Remove active checklists and completed repair entries',
               ),
+              trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () => _confirmClearHistory(context, provider),
             ),
           ),
@@ -163,13 +172,18 @@ class SettingsScreen extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.surfaceContainerHighest,
+                      color: theme.colorScheme.primaryContainer.withAlpha(140),
                       borderRadius:
                           BorderRadius.circular(AppConstants.radiusSm),
+                      border: Border.all(
+                        color: theme.colorScheme.primary.withAlpha(45),
+                      ),
                     ),
                     child: Text(
                       AppStrings.safetyDisclaimer,
-                      style: theme.textTheme.bodySmall,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onPrimaryContainer,
+                      ),
                     ),
                   ),
                 ],

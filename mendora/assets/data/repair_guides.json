@@ -5,56 +5,56 @@
       "name": "Plumbing",
       "description": "Leaks, clogs, faucets, and everyday water fixtures.",
       "icon": "plumbing",
-      "colorHex": "#1F6F8B"
+      "colorHex": "#1565C0"
     },
     {
       "id": "electrical",
       "name": "Electrical",
       "description": "Safe low-risk checks, fixtures, outlets, and lighting.",
       "icon": "bolt",
-      "colorHex": "#D9772B"
+      "colorHex": "#0284C7"
     },
     {
       "id": "furniture",
       "name": "Furniture",
       "description": "Wobbly joints, cabinet hinges, scratches, and drawers.",
       "icon": "chair",
-      "colorHex": "#8C5A3C"
+      "colorHex": "#4338CA"
     },
     {
       "id": "appliances",
       "name": "Appliances",
       "description": "Fridge seals, washer filters, dryer vents, and upkeep.",
       "icon": "kitchen",
-      "colorHex": "#3B7A57"
+      "colorHex": "#0D9488"
     },
     {
       "id": "walls",
       "name": "Walls & Paint",
       "description": "Patch holes, touch up scuffs, caulk gaps, and seal trims.",
       "icon": "format_paint",
-      "colorHex": "#6B5B95"
+      "colorHex": "#2563EB"
     },
     {
       "id": "outdoors",
       "name": "Doors & Outdoors",
       "description": "Squeaky hinges, weatherstripping, locks, and garden tools.",
       "icon": "door_front_door",
-      "colorHex": "#4F6D7A"
+      "colorHex": "#334155"
     },
     {
       "id": "bikes",
       "name": "Bikes & Gear",
       "description": "Tire flats, chain care, brake tension, and basic tuning.",
       "icon": "pedal_bike",
-      "colorHex": "#B5485D"
+      "colorHex": "#0891B2"
     },
     {
       "id": "tech",
       "name": "Tech & Devices",
       "description": "Charging ports, dust cleaning, cables, and battery care.",
       "icon": "devices",
-      "colorHex": "#3D5A80"
+      "colorHex": "#1D4ED8"
     }
   ],
   "guides": [
