@@ -18,6 +18,7 @@ class MendoraProvider extends ChangeNotifier {
             recommendationService ?? const RecommendationService();
 
   static const String _themeModeKey = 'theme_mode';
+  static const String _onboardingKey = 'has_seen_onboarding';
 
   final GuideRepository _guideRepository;
   final WorkLogService _workLogService;
@@ -33,6 +34,7 @@ class MendoraProvider extends ChangeNotifier {
   final Set<String> _bookmarkedGuideIds = {};
   final Set<String> _focusTopics = {};
   ThemeMode _themeMode = ThemeMode.system;
+  bool _hasSeenOnboarding = false;
 
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
@@ -42,6 +44,7 @@ class MendoraProvider extends ChangeNotifier {
   Set<String> get bookmarkedGuideIds => Set.unmodifiable(_bookmarkedGuideIds);
   Set<String> get focusTopics => Set.unmodifiable(_focusTopics);
   ThemeMode get themeMode => _themeMode;
+  bool get hasSeenOnboarding => _hasSeenOnboarding;
 
   List<ActiveRepair> get activeRepairs {
     final items = _activeRepairs.values.toList()
@@ -112,6 +115,10 @@ class MendoraProvider extends ChangeNotifier {
 
       final savedTheme = await _workLogService.fetchPreference(_themeModeKey);
       _themeMode = _parseThemeMode(savedTheme);
+
+      final seenOnboarding =
+          await _workLogService.fetchPreference(_onboardingKey);
+      _hasSeenOnboarding = seenOnboarding == 'true';
     } catch (error) {
       _errorMessage = 'Could not load Mendora data: $error';
     } finally {
@@ -284,6 +291,12 @@ class MendoraProvider extends ChangeNotifier {
   Future<void> setThemeMode(ThemeMode mode) async {
     _themeMode = mode;
     await _workLogService.savePreference(_themeModeKey, mode.name);
+    notifyListeners();
+  }
+
+  Future<void> completeOnboarding() async {
+    _hasSeenOnboarding = true;
+    await _workLogService.savePreference(_onboardingKey, 'true');
     notifyListeners();
   }
 

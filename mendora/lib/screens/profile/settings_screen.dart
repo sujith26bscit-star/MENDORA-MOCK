@@ -4,6 +4,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../providers/mendora_provider.dart';
+import '../onboarding/onboarding_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -128,25 +129,56 @@ class SettingsScreen extends StatelessWidget {
           Text('Data & storage', style: theme.textTheme.titleLarge),
           const SizedBox(height: 10),
           Card(
-            child: ListTile(
-              leading: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppColors.danger.withAlpha(22),
-                  borderRadius: BorderRadius.circular(10),
+            child: Column(
+              children: [
+                ListTile(
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      Icons.slideshow_rounded,
+                      color: theme.colorScheme.primary,
+                      size: 20,
+                    ),
+                  ),
+                  title: const Text('Replay app tour'),
+                  subtitle: const Text(
+                    'Review Mendora\'s features and workflow',
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const OnboardingScreen(isReplay: true),
+                      ),
+                    );
+                  },
                 ),
-                child: const Icon(
-                  Icons.delete_sweep_outlined,
-                  color: AppColors.danger,
-                  size: 20,
+                const Divider(height: 1),
+                ListTile(
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppColors.danger.withAlpha(22),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(
+                      Icons.delete_sweep_outlined,
+                      color: AppColors.danger,
+                      size: 20,
+                    ),
+                  ),
+                  title: const Text('Clear work history'),
+                  subtitle: const Text(
+                    'Remove active checklists and completed repair entries',
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => _confirmClearHistory(context, provider),
                 ),
-              ),
-              title: const Text('Clear work history'),
-              subtitle: const Text(
-                'Remove active checklists and completed repair entries',
-              ),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => _confirmClearHistory(context, provider),
+              ],
             ),
           ),
           const SizedBox(height: AppConstants.spacingLg),

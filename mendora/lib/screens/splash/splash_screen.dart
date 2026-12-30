@@ -7,6 +7,7 @@ import '../../core/theme/app_colors.dart';
 import '../../providers/mendora_provider.dart';
 import '../../widgets/common/mendora_logo.dart';
 import '../main_shell.dart';
+import '../onboarding/onboarding_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({
@@ -149,10 +150,14 @@ class _SplashScreenState extends State<SplashScreen>
     }
 
     _navigated = true;
+    final Widget destination = (provider != null && provider.hasSeenOnboarding)
+        ? const MainShell()
+        : const OnboardingScreen();
+
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
         transitionDuration: const Duration(milliseconds: 520),
-        pageBuilder: (_, __, ___) => const MainShell(),
+        pageBuilder: (_, __, ___) => destination,
         transitionsBuilder: (_, animation, __, child) {
           final curved = CurvedAnimation(
             parent: animation,

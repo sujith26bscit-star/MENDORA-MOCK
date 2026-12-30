@@ -8,38 +8,38 @@ import 'package:mendora/services/work_log_service.dart';
 import 'package:mendora/widgets/common/mendora_logo.dart';
 
 void main() {
-  testWidgets('displays animated splash screen and transitions to home shell',
-      (tester) async {
-    final catalog = GuideCatalog(
-      categories: const [
-        RepairCategory(
-          id: 'plumbing',
-          name: 'Plumbing',
-          description: 'Leaks and faucets.',
-          icon: 'plumbing',
-          colorHex: '#1565C0',
-        ),
-      ],
-      guides: const [
-        RepairGuide(
-          id: 'fix-faucet',
-          categoryId: 'plumbing',
-          title: 'Stop a Dripping Faucet',
-          summary: 'Replace a worn washer quickly.',
-          difficulty: RepairDifficulty.easy,
-          estimatedMinutes: 30,
-          estimatedSavings: 95,
-          isRecommended: true,
-          safetyNote: 'Shut off water first.',
-          tools: ['Wrench'],
-          materials: ['Washer'],
-          steps: [],
-        ),
-      ],
-    );
+  GuideCatalog buildCatalog() => const GuideCatalog(
+        categories: [
+          RepairCategory(
+            id: 'plumbing',
+            name: 'Plumbing',
+            description: 'Leaks and faucets.',
+            icon: 'plumbing',
+            colorHex: '#1565C0',
+          ),
+        ],
+        guides: [
+          RepairGuide(
+            id: 'fix-faucet',
+            categoryId: 'plumbing',
+            title: 'Stop a Dripping Faucet',
+            summary: 'Replace a worn washer quickly.',
+            difficulty: RepairDifficulty.easy,
+            estimatedMinutes: 30,
+            estimatedSavings: 95,
+            isRecommended: true,
+            safetyNote: 'Shut off water first.',
+            tools: ['Wrench'],
+            materials: ['Washer'],
+            steps: [],
+          ),
+        ],
+      );
 
+  testWidgets('first launch transitions from splash to onboarding',
+      (tester) async {
     final provider = MendoraProvider(
-      guideRepository: GuideRepository(preloaded: catalog),
+      guideRepository: GuideRepository(preloaded: buildCatalog()),
       workLogService: InMemoryWorkLogService(),
     );
     await provider.initialize();
@@ -54,8 +54,25 @@ void main() {
       findsOneWidget,
     );
 
-    // Finish splash duration and route fade transition.
     await tester.pump(const Duration(milliseconds: 1600));
+    await tester.pump(const Duration(milliseconds: 600));
+
+    expect(find.text('Smart Repair\nRecommendations'), findsOneWidget);
+  });
+
+  testWidgets('returning user transitions directly from splash to home shell',
+      (tester) async {
+    final store = InMemoryWorkLogService();
+    await store.savePreference('has_seen_onboarding', 'true');
+
+    final provider = MendoraProvider(
+      guideRepository: GuideRepository(preloaded: buildCatalog()),
+      workLogService: store,
+    );
+    await provider.initialize();
+
+    await tester.pumpWidget(MendoraApp(provider: provider, showSplash: true));
+    await tester.pump(const Duration(milliseconds: 2400));
     await tester.pump(const Duration(milliseconds: 600));
 
     expect(find.text('Recommended for you'), findsOneWidget);
