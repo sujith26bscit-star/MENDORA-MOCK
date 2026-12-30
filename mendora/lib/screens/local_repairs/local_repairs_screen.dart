@@ -9,6 +9,7 @@ import '../../models/repair_category.dart';
 import '../../models/repair_comment.dart';
 import '../../providers/mendora_provider.dart';
 import '../../widgets/common/empty_state_view.dart';
+import '../../widgets/common/star_rating_bar.dart';
 import '../../widgets/local_repair_card.dart';
 import '../comments/repair_comments_screen.dart';
 import 'submit_recommendation_screen.dart';
@@ -31,12 +32,14 @@ class _LocalRepairsScreenState extends State<LocalRepairsScreen> {
   String? _selectedCategoryId;
   bool _openNowOnly = false;
   bool _savedOnly = false;
+  double? _minRating;
 
   bool get _hasActiveFilters =>
       _query.trim().isNotEmpty ||
       _selectedCategoryId != null ||
       _openNowOnly ||
-      _savedOnly;
+      _savedOnly ||
+      _minRating != null;
 
   void _clearFilters() {
     _searchController.clear();
@@ -45,6 +48,7 @@ class _LocalRepairsScreenState extends State<LocalRepairsScreen> {
       _selectedCategoryId = null;
       _openNowOnly = false;
       _savedOnly = false;
+      _minRating = null;
     });
   }
 
@@ -203,6 +207,74 @@ class _LocalRepairsScreenState extends State<LocalRepairsScreen> {
                       .toList(),
                 ),
               ],
+              const SizedBox(height: 12),
+              Consumer<MendoraProvider>(
+                builder: (_, state, __) {
+                  final effective = state.effectiveRatingForPlace(place);
+                  final myStars = state.userRatingFor(
+                    CommentTargetType.localRepair,
+                    place.id,
+                  );
+                  return Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primaryContainer.withAlpha(110),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: theme.colorScheme.primary.withAlpha(45),
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              myStars == null
+                                  ? 'Rate this repair pro'
+                                  : 'Your rating: $myStars★ (${StarRatingBar.labelFor(myStars)})',
+                              style: theme.textTheme.titleSmall,
+                            ),
+                            Text(
+                              '${effective.rating.toStringAsFixed(1)} (${effective.count})',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            StarRatingBar(
+                              rating: (myStars ?? 0).toDouble(),
+                              size: 28,
+                              onRatingChanged: (stars) async {
+                                await state.rateItem(
+                                  targetType: CommentTargetType.localRepair,
+                                  targetId: place.id,
+                                  stars: stars,
+                                );
+                              },
+                            ),
+                            const Spacer(),
+                            if (myStars != null)
+                              TextButton(
+                                onPressed: () => state.clearRating(
+                                  CommentTargetType.localRepair,
+                                  place.id,
+                                ),
+                                child: const Text('Clear'),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
               const SizedBox(height: 10),
               SizedBox(
                 width: double.infinity,
@@ -312,6 +384,7 @@ class _LocalRepairsScreenState extends State<LocalRepairsScreen> {
       query: _query,
       categoryId: _selectedCategoryId,
       openNowOnly: _openNowOnly,
+      minRating: _minRating,
     );
     final filtered = _savedOnly
         ? baseFiltered
@@ -447,6 +520,22 @@ class _LocalRepairsScreenState extends State<LocalRepairsScreen> {
                         selected: _savedOnly,
                         onSelected: (selected) =>
                             setState(() => _savedOnly = selected),
+                      ),
+                      const SizedBox(width: 8),
+                      FilterChip(
+                        label: const Text('4.5+ ★'),
+                        selected: _minRating == 4.5,
+                        onSelected: (selected) => setState(
+                          () => _minRating = selected ? 4.5 : null,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      FilterChip(
+                        label: const Text('4.0+ ★'),
+                        selected: _minRating == 4.0,
+                        onSelected: (selected) => setState(
+                          () => _minRating = selected ? 4.0 : null,
+                        ),
                       ),
                     ],
                   ),
@@ -627,9 +716,17 @@ class _LocalRepairsScreenState extends State<LocalRepairsScreen> {
                               final place = filtered[index];
                               final category =
                                   provider.categoryById(place.categoryId);
+                              final effective =
+                                  provider.effectiveRatingForPlace(place);
                               return LocalRepairCard(
                                 place: place,
                                 category: category,
+                                displayRating: effective.rating,
+                                displayReviewCount: effective.count,
+                                userStars: provider.userRatingFor(
+                                  CommentTargetType.localRepair,
+                                  place.id,
+                                ),
                                 isFavorite:
                                     provider.isFavoriteLocalRepair(place.id),
                                 onToggleFavorite: () => provider

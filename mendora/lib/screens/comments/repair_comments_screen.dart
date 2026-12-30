@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../providers/mendora_provider.dart';
 import '../../widgets/comment_tile.dart';
 import '../../widgets/common/empty_state_view.dart';
+import '../../widgets/common/star_rating_bar.dart';
 
 class RepairCommentsScreen extends StatefulWidget {
   const RepairCommentsScreen({
@@ -87,7 +88,7 @@ class _RepairCommentsScreenState extends State<RepairCommentsScreen> {
       ),
       body: Column(
         children: [
-          // Rating summary header
+          // Rating summary header + star distribution bars
           Container(
             width: double.infinity,
             color: theme.colorScheme.surface,
@@ -97,57 +98,109 @@ class _RepairCommentsScreenState extends State<RepairCommentsScreen> {
               AppConstants.spacingMd,
               12,
             ),
-            child: Row(
+            child: Column(
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        widget.targetTitle,
-                        style: theme.textTheme.titleMedium,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '${comments.length} '
-                        '${comments.length == 1 ? 'comment' : 'comments'}',
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
-                if (comments.isNotEmpty)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.warning.withAlpha(24),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.star_rounded,
-                          size: 17,
-                          color: AppColors.warning,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          avgRating.toStringAsFixed(1),
-                          style: TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w800,
-                            color: theme.colorScheme.onSurface,
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.targetTitle,
+                            style: theme.textTheme.titleMedium,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 2),
+                          Text(
+                            '${comments.length} '
+                            '${comments.length == 1 ? 'comment' : 'comments'}',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
+                    if (comments.isNotEmpty)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.warning.withAlpha(24),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.star_rounded,
+                              size: 17,
+                              color: AppColors.warning,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              avgRating.toStringAsFixed(1),
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w800,
+                                color: theme.colorScheme.onSurface,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+                if (comments.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  ...List.generate(5, (idx) {
+                    final stars = 5 - idx;
+                    final count =
+                        comments.where((c) => c.rating == stars).length;
+                    final fraction =
+                        comments.isEmpty ? 0.0 : count / comments.length;
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 3),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 24,
+                            child: Text(
+                              '$stars★',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(6),
+                              child: LinearProgressIndicator(
+                                value: fraction,
+                                minHeight: 6,
+                                backgroundColor:
+                                    theme.colorScheme.surfaceContainerHighest,
+                                color: AppColors.warning,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          SizedBox(
+                            width: 20,
+                            child: Text(
+                              '$count',
+                              textAlign: TextAlign.end,
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+                ],
               ],
             ),
           ),
@@ -232,29 +285,13 @@ class _RepairCommentsScreenState extends State<RepairCommentsScreen> {
                         ),
                       ),
                       const SizedBox(width: 6),
-                      ...List.generate(5, (index) {
-                        final star = index + 1;
-                        final selected = star <= _selectedRating;
-                        return InkWell(
-                          borderRadius: BorderRadius.circular(16),
-                          onTap: () => setState(() => _selectedRating = star),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 3,
-                              vertical: 2,
-                            ),
-                            child: Icon(
-                              selected
-                                  ? Icons.star_rounded
-                                  : Icons.star_outline_rounded,
-                              size: 22,
-                              color: selected
-                                  ? AppColors.warning
-                                  : theme.textTheme.bodySmall?.color,
-                            ),
-                          ),
-                        );
-                      }),
+                      StarRatingBar(
+                        rating: _selectedRating.toDouble(),
+                        size: 22,
+                        showLabel: true,
+                        onRatingChanged: (stars) =>
+                            setState(() => _selectedRating = stars),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 8),

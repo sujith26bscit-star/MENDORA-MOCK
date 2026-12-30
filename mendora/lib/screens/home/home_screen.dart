@@ -7,6 +7,7 @@ import '../../core/utils/date_formatter.dart';
 import '../../core/utils/icon_mapper.dart';
 import '../../models/local_repair_place.dart';
 import '../../models/repair_category.dart';
+import '../../models/repair_comment.dart';
 import '../../models/repair_guide.dart';
 import '../../providers/mendora_provider.dart';
 import '../../widgets/common/difficulty_badge.dart';
@@ -710,12 +711,20 @@ class _HomeScreenState extends State<HomeScreen> {
                         final place = provider.localRepairs[index];
                         final category =
                             provider.categoryById(place.categoryId);
+                        final effective =
+                            provider.effectiveRatingForPlace(place);
                         return SizedBox(
                           width: 244,
                           child: LocalRepairCard(
                             place: place,
                             category: category,
                             compact: true,
+                            displayRating: effective.rating,
+                            displayReviewCount: effective.count,
+                            userStars: provider.userRatingFor(
+                              CommentTargetType.localRepair,
+                              place.id,
+                            ),
                             isFavorite:
                                 provider.isFavoriteLocalRepair(place.id),
                             onToggleFavorite: () =>

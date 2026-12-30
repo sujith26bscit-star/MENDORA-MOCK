@@ -39,6 +39,7 @@ class MendoraProvider extends ChangeNotifier {
   static const String _userProfileKey = 'user_profile';
   static const String _userLocalRepairsKey = 'user_submitted_local_repairs';
   static const String _favoriteLocalRepairsKey = 'favorite_local_repair_ids';
+  static const String _userRatingsKey = 'user_ratings_json';
 
   final GuideRepository _guideRepository;
   final WorkLogService _workLogService;
@@ -57,6 +58,7 @@ class MendoraProvider extends ChangeNotifier {
   List<CompletedWork> _completedWorks = [];
   final Set<String> _bookmarkedGuideIds = {};
   final Set<String> _favoriteLocalRepairIds = {};
+  final Map<String, int> _userRatings = {};
   final Set<String> _focusTopics = {};
   ThemeMode _themeMode = ThemeMode.system;
   bool _hasSeenOnboarding = false;
@@ -212,6 +214,19 @@ class MendoraProvider extends ChangeNotifier {
       await refreshLocalRepairs();
 
       _comments = await _commentService.fetchAllComments();
+
+      final savedRatings =
+          await _workLogService.fetchPreference(_userRatingsKey);
+      _userRatings.clear();
+      if (savedRatings != null && savedRatings.isNotEmpty) {
+        final decoded = jsonDecode(savedRatings) as Map<String, dynamic>;
+        decoded.forEach((key, value) {
+          final parsed = (value as num).toInt();
+          if (parsed >= 1 && parsed <= 5) {
+            _userRatings[key] = parsed;
+          }
+        });
+      }
     } catch (error) {
       _errorMessage = 'Could not load Mendora data: $error';
     } finally {
@@ -286,6 +301,7 @@ class MendoraProvider extends ChangeNotifier {
     String? categoryId,
     bool openNowOnly = false,
     double? maxDistanceKm,
+    double? minRating,
   }) {
     final trimmed = query.trim().toLowerCase();
     final radius = maxDistanceKm ?? _maxRadiusKm;
@@ -299,6 +315,10 @@ class MendoraProvider extends ChangeNotifier {
         return false;
       }
       if (radius != null && place.distanceKm > radius) {
+        return false;
+      }
+      if (minRating != null &&
+          effectiveRatingForPlace(place).rating < minRating) {
         return false;
       }
       if (trimmed.isEmpty) {
@@ -709,6 +729,64 @@ class MendoraProvider extends ChangeNotifier {
     );
     _comments = [saved, ..._comments]
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    notifyListeners();
+  }
+
+  String _ratingKey(String targetType, String targetId) =>
+      '$targetType:$targetId';
+
+  int? userRatingFor(String targetType, String targetId) =>
+      _userRatings[_ratingKey(targetType, targetId)];
+
+  ({double rating, int count}) effectiveRatingForPlace(
+    LocalRepairPlace place,
+  ) {
+    final userStars =
+        userRatingFor(CommentTargetType.localRepair, place.id);
+    if (userStars == null) {
+      return (rating: place.rating, count: place.reviewCount);
+    }
+    final nextCount = place.reviewCount + 1;
+    final blended =
+        ((place.rating * place.reviewCount) + userStars) / nextCount;
+    return (rating: blended, count: nextCount);
+  }
+
+  ({double rating, int count}) effectiveRatingForGuide(String guideId) {
+    final guideComments = commentsFor(CommentTargetType.guide, guideId);
+    final userStars = userRatingFor(CommentTargetType.guide, guideId);
+    var total = guideComments.fold<int>(0, (sum, item) => sum + item.rating);
+    var count = guideComments.length;
+    if (userStars != null) {
+      total += userStars;
+      count += 1;
+    }
+    if (count == 0) {
+      return (rating: 0, count: 0);
+    }
+    return (rating: total / count, count: count);
+  }
+
+  Future<void> rateItem({
+    required String targetType,
+    required String targetId,
+    required int stars,
+  }) async {
+    final clamped = stars.clamp(1, 5);
+    _userRatings[_ratingKey(targetType, targetId)] = clamped;
+    await _workLogService.savePreference(
+      _userRatingsKey,
+      jsonEncode(_userRatings),
+    );
+    notifyListeners();
+  }
+
+  Future<void> clearRating(String targetType, String targetId) async {
+    _userRatings.remove(_ratingKey(targetType, targetId));
+    await _workLogService.savePreference(
+      _userRatingsKey,
+      jsonEncode(_userRatings),
+    );
     notifyListeners();
   }
 

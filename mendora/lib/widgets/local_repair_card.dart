@@ -4,6 +4,7 @@ import '../core/theme/app_colors.dart';
 import '../core/utils/icon_mapper.dart';
 import '../models/local_repair_place.dart';
 import '../models/repair_category.dart';
+import 'common/star_rating_bar.dart';
 
 class LocalRepairCard extends StatelessWidget {
   const LocalRepairCard({
@@ -14,6 +15,9 @@ class LocalRepairCard extends StatelessWidget {
     this.compact = false,
     this.isFavorite = false,
     this.onToggleFavorite,
+    this.displayRating,
+    this.displayReviewCount,
+    this.userStars,
   });
 
   final LocalRepairPlace place;
@@ -22,6 +26,9 @@ class LocalRepairCard extends StatelessWidget {
   final bool compact;
   final bool isFavorite;
   final VoidCallback? onToggleFavorite;
+  final double? displayRating;
+  final int? displayReviewCount;
+  final int? userStars;
 
   @override
   Widget build(BuildContext context) {
@@ -126,23 +133,33 @@ class LocalRepairCard extends StatelessWidget {
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    const Icon(
-                      Icons.star_rounded,
-                      size: 16,
-                      color: AppColors.warning,
+                    StarRatingBar(
+                      rating: displayRating ?? place.rating,
+                      size: compact ? 14 : 15,
+                      showLabel: true,
+                      reviewCount: displayReviewCount ?? place.reviewCount,
                     ),
-                    const SizedBox(width: 3),
-                    Text(
-                      place.rating.toStringAsFixed(1),
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: theme.colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
+                    if (userStars != null && !compact) ...[
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          'You: $userStars★',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: theme.colorScheme.primary,
+                          ),
+                        ),
                       ),
-                    ),
-                    Text(
-                      ' (${place.reviewCount})',
-                      style: theme.textTheme.bodySmall,
-                    ),
+                    ],
                     const Spacer(),
                     Container(
                       padding: const EdgeInsets.symmetric(

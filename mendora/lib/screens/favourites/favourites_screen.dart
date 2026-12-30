@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_constants.dart';
+import '../../models/repair_comment.dart';
 import '../../providers/mendora_provider.dart';
 import '../../widgets/common/empty_state_view.dart';
 import '../../widgets/guide_card.dart';
@@ -110,9 +111,17 @@ class FavouritesScreen extends StatelessWidget {
                     itemBuilder: (context, index) {
                       final place = savedPlaces[index];
                       final category = provider.categoryById(place.categoryId);
+                      final effective =
+                          provider.effectiveRatingForPlace(place);
                       return LocalRepairCard(
                         place: place,
                         category: category,
+                        displayRating: effective.rating,
+                        displayReviewCount: effective.count,
+                        userStars: provider.userRatingFor(
+                          CommentTargetType.localRepair,
+                          place.id,
+                        ),
                         isFavorite: true,
                         onToggleFavorite: () async {
                           await provider.toggleFavoriteLocalRepair(place.id);

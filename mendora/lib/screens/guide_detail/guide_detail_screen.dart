@@ -9,6 +9,7 @@ import '../../models/repair_guide.dart';
 import '../../providers/mendora_provider.dart';
 import '../../widgets/comment_tile.dart';
 import '../../widgets/common/empty_state_view.dart';
+import '../../widgets/common/star_rating_bar.dart';
 import '../../widgets/step_tile.dart';
 import '../comments/repair_comments_screen.dart';
 
@@ -328,6 +329,84 @@ class GuideDetailScreen extends StatelessWidget {
                 onToggle: () => provider.toggleStep(guide.id, step.order),
               ),
             ),
+          ),
+          const SizedBox(height: AppConstants.spacingMd),
+          Builder(
+            builder: (context) {
+              final effective = provider.effectiveRatingForGuide(guide.id);
+              final myStars = provider.userRatingFor(
+                CommentTargetType.guide,
+                guide.id,
+              );
+              return Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: theme.colorScheme.outline),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          myStars == null
+                              ? 'Rate this repair guide'
+                              : 'You rated this $myStars★',
+                          style: theme.textTheme.titleSmall,
+                        ),
+                        if (effective.count > 0)
+                          Text(
+                            '${effective.rating.toStringAsFixed(1)} (${effective.count})',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        StarRatingBar(
+                          rating: (myStars ?? 0).toDouble(),
+                          size: 28,
+                          showLabel: myStars != null,
+                          onRatingChanged: (stars) async {
+                            await provider.rateItem(
+                              targetType: CommentTargetType.guide,
+                              targetId: guide.id,
+                              stars: stars,
+                            );
+                            if (!context.mounted) {
+                              return;
+                            }
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Rated "${guide.title}" $stars★ — thanks!',
+                                ),
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                          },
+                        ),
+                        const Spacer(),
+                        if (myStars != null)
+                          TextButton(
+                            onPressed: () => provider.clearRating(
+                              CommentTargetType.guide,
+                              guide.id,
+                            ),
+                            child: const Text('Clear'),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              );
+            },
           ),
           const SizedBox(height: AppConstants.spacingMd),
           Row(
