@@ -4,6 +4,7 @@ import '../models/completed_work.dart';
 import '../models/repair_category.dart';
 import '../models/repair_guide.dart';
 import '../models/user_profile.dart';
+import '../services/auth_service.dart';
 import '../services/guide_repository.dart';
 import '../services/recommendation_service.dart';
 import '../services/work_log_service.dart';
@@ -13,10 +14,12 @@ class MendoraProvider extends ChangeNotifier {
     GuideRepository? guideRepository,
     WorkLogService? workLogService,
     RecommendationService? recommendationService,
+    AuthService? authService,
   })  : _guideRepository = guideRepository ?? GuideRepository(),
         _workLogService = workLogService ?? SqliteWorkLogService(),
         _recommendationService =
-            recommendationService ?? const RecommendationService();
+            recommendationService ?? const RecommendationService(),
+        _authService = authService ?? const UnconfiguredAuthService();
 
   static const String _themeModeKey = 'theme_mode';
   static const String _onboardingKey = 'has_seen_onboarding';
@@ -25,6 +28,7 @@ class MendoraProvider extends ChangeNotifier {
   final GuideRepository _guideRepository;
   final WorkLogService _workLogService;
   final RecommendationService _recommendationService;
+  final AuthService _authService;
 
   bool _isLoading = true;
   String? _errorMessage;
@@ -50,6 +54,7 @@ class MendoraProvider extends ChangeNotifier {
   bool get hasSeenOnboarding => _hasSeenOnboarding;
   UserProfile? get userProfile => _userProfile;
   bool get isRegistered => _userProfile != null;
+  bool get isFirebaseConfigured => _authService.isFirebaseConfigured;
 
   List<ActiveRepair> get activeRepairs {
     final items = _activeRepairs.values.toList()
@@ -313,21 +318,13 @@ class MendoraProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Registers the user profile locally on device.
-  ///
-  /// Note: Password is validated on the form and intentionally not persisted
-  /// in plaintext. Connect a backend authentication service or secure token
-  /// vault before shipping production sign-in.
-  Future<void> registerUser({
-    required String name,
+  Future<void> signInWithEmail({
     required String email,
-    required String phone,
+    required String password,
   }) async {
-    final profile = UserProfile(
-      name: name.trim(),
-      email: email.trim().toLowerCase(),
-      phone: phone.trim(),
-      createdAt: DateTime.now(),
+    final profile = await _authService.signInWithEmail(
+      email: email,
+      password: password,
     );
     _userProfile = profile;
     _hasSeenOnboarding = true;
@@ -339,7 +336,36 @@ class MendoraProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Registers a user via Firebase Auth when configured, or falls back to
+  /// local profile-only storage (never storing plaintext passwords).
+  Future<void> registerUser({
+    required String name,
+    required String email,
+    required String phone,
+    String password = '',
+  }) async {
+    final profile = await _authService.registerWithEmail(
+      name: name,
+      email: email,
+      phone: phone,
+      password: password,
+    );
+    _userProfile = profile;
+    _hasSeenOnboarding = true;
+    await _workLogService.savePreference(_onboardingKey, 'true');
+    await _workLogService.savePreference(
+      _userProfileKey,
+      profile.toJsonString(),
+    );
+    notifyListeners();
+  }
+
+  Future<void> sendPasswordResetEmail(String email) {
+    return _authService.sendPasswordResetEmail(email);
+  }
+
   Future<void> signOut() async {
+    await _authService.signOut();
     _userProfile = null;
     await _workLogService.savePreference(_userProfileKey, '');
     notifyListeners();

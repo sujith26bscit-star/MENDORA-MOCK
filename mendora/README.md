@@ -59,4 +59,19 @@ flutter build apk --release
 
 Output APK location: `build/app/outputs/flutter-apk/app-release.apk`.
 
+## Firebase Authentication Setup
+
+Mendora includes full `firebase_core` + `firebase_auth` integration (`lib/services/auth_service.dart`, `lib/screens/auth/login_screen.dart`, and `lib/screens/auth/register_screen.dart`). Until Firebase is connected, the app runs safely without crashing in guest/local mode.
+
+To enable live Firebase sign-in:
+
+1. Create a Firebase project in the [Firebase Console](https://console.firebase.google.com/).
+2. Enable **Authentication → Sign-in method → Email/Password**.
+3. Register an Android app with package name **`com.mendora.app`**.
+4. Download `google-services.json` and place it at `mendora/android/app/google-services.json` (or run `flutterfire configure`).
+5. Uncomment the `com.google.gms.google-services` plugin lines in:
+   - `android/settings.gradle.kts`
+   - `android/app/build.gradle.kts`
+6. Run `flutter pub get` and rebuild the app.
+
 > Note: Release builds currently use the debug signing config. Configure a production keystore in `android/app/build.gradle.kts` before publishing.

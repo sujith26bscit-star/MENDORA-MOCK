@@ -1,0 +1,194 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import '../models/user_profile.dart';
+
+class AuthException implements Exception {
+  const AuthException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+abstract class AuthService {
+  bool get isFirebaseConfigured;
+
+  Future<UserProfile> signInWithEmail({
+    required String email,
+    required String password,
+  });
+
+  Future<UserProfile> registerWithEmail({
+    required String name,
+    required String email,
+    required String phone,
+    required String password,
+  });
+
+  Future<void> sendPasswordResetEmail(String email);
+
+  Future<void> signOut();
+}
+
+/// Real Firebase Authentication implementation.
+class FirebaseAuthService implements AuthService {
+  FirebaseAuthService({FirebaseAuth? auth})
+      : _auth = auth ?? FirebaseAuth.instance;
+
+  final FirebaseAuth _auth;
+
+  @override
+  bool get isFirebaseConfigured => true;
+
+  @override
+  Future<UserProfile> signInWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final credential = await _auth.signInWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+      final user = credential.user;
+      if (user == null) {
+        throw const AuthException('Sign in failed. Please try again.');
+      }
+      final fallbackName = (user.email ?? email).split('@').first;
+      return UserProfile(
+        name: (user.displayName?.trim().isNotEmpty ?? false)
+            ? user.displayName!.trim()
+            : fallbackName,
+        email: user.email ?? email.trim().toLowerCase(),
+        phone: user.phoneNumber ?? '',
+        createdAt: user.metadata.creationTime ?? DateTime.now(),
+      );
+    } on FirebaseAuthException catch (error) {
+      throw AuthException(_mapFirebaseError(error));
+    } catch (_) {
+      throw const AuthException(
+        'Unable to sign in right now. Check your connection and try again.',
+      );
+    }
+  }
+
+  @override
+  Future<UserProfile> registerWithEmail({
+    required String name,
+    required String email,
+    required String phone,
+    required String password,
+  }) async {
+    try {
+      final credential = await _auth.createUserWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+      final user = credential.user;
+      if (user == null) {
+        throw const AuthException('Registration failed. Please try again.');
+      }
+      await user.updateDisplayName(name.trim());
+      return UserProfile(
+        name: name.trim(),
+        email: user.email ?? email.trim().toLowerCase(),
+        phone: phone.trim(),
+        createdAt: user.metadata.creationTime ?? DateTime.now(),
+      );
+    } on FirebaseAuthException catch (error) {
+      throw AuthException(_mapFirebaseError(error));
+    } catch (_) {
+      throw const AuthException(
+        'Unable to create your account right now. Please try again.',
+      );
+    }
+  }
+
+  @override
+  Future<void> sendPasswordResetEmail(String email) async {
+    try {
+      await _auth.sendPasswordResetEmail(email: email.trim());
+    } on FirebaseAuthException catch (error) {
+      throw AuthException(_mapFirebaseError(error));
+    } catch (_) {
+      throw const AuthException(
+        'Could not send password reset email. Please try again.',
+      );
+    }
+  }
+
+  @override
+  Future<void> signOut() async {
+    await _auth.signOut();
+  }
+
+  String _mapFirebaseError(FirebaseAuthException error) {
+    switch (error.code) {
+      case 'invalid-email':
+        return 'The email address format is invalid.';
+      case 'user-disabled':
+        return 'This account has been disabled. Contact support.';
+      case 'user-not-found':
+      case 'wrong-password':
+      case 'invalid-credential':
+        return 'Incorrect email or password. Please try again.';
+      case 'email-already-in-use':
+        return 'An account already exists with this email address.';
+      case 'weak-password':
+        return 'Choose a stronger password (at least 6–8 characters).';
+      case 'too-many-requests':
+        return 'Too many attempts. Please wait a moment and try again.';
+      case 'network-request-failed':
+        return 'No internet connection. Check your network and try again.';
+      case 'operation-not-allowed':
+        return 'Email/password sign-in is not enabled in Firebase Console.';
+      default:
+        return error.message ?? 'Authentication failed. Please try again.';
+    }
+  }
+}
+
+/// Safe fallback used when Firebase has not yet been configured in the project.
+/// Keeps the app runnable without crashing before `flutterfire configure`.
+class UnconfiguredAuthService implements AuthService {
+  const UnconfiguredAuthService();
+
+  static const String _setupMessage =
+      'Firebase is not configured yet. Add android/app/google-services.json '
+      'or run `flutterfire configure` to enable live authentication.';
+
+  @override
+  bool get isFirebaseConfigured => false;
+
+  @override
+  Future<UserProfile> signInWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    throw const AuthException(_setupMessage);
+  }
+
+  @override
+  Future<UserProfile> registerWithEmail({
+    required String name,
+    required String email,
+    required String phone,
+    required String password,
+  }) async {
+    // Allow local-only profile registration before Firebase is connected.
+    return UserProfile(
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      phone: phone.trim(),
+      createdAt: DateTime.now(),
+    );
+  }
+
+  @override
+  Future<void> sendPasswordResetEmail(String email) async {
+    throw const AuthException(_setupMessage);
+  }
+
+  @override
+  Future<void> signOut() async {}
+}

@@ -4,6 +4,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../providers/mendora_provider.dart';
+import '../auth/login_screen.dart';
 import '../auth/register_screen.dart';
 import '../onboarding/onboarding_screen.dart';
 
@@ -100,16 +101,33 @@ class SettingsScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        TextButton(
-                          onPressed: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) =>
-                                    const RegisterScreen(isStandalone: true),
-                              ),
-                            );
-                          },
-                          child: const Text('Register'),
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            TextButton(
+                              onPressed: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) =>
+                                        const LoginScreen(isStandalone: true),
+                                  ),
+                                );
+                              },
+                              child: const Text('Sign in'),
+                            ),
+                            TextButton(
+                              onPressed: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) =>
+                                        const RegisterScreen(isStandalone: true),
+                                  ),
+                                );
+                              },
+                              child: const Text('Register'),
+                            ),
+                          ],
                         ),
                       ],
                     ),
