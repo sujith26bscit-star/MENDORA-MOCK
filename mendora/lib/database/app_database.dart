@@ -60,8 +60,33 @@ class AppDatabase {
             value TEXT NOT NULL
           )
         ''');
+
+        await _createCommentsTable(db);
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await _createCommentsTable(db);
+        }
       },
     );
+  }
+
+  Future<void> _createCommentsTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS repair_comments (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        target_type TEXT NOT NULL,
+        target_id TEXT NOT NULL,
+        target_title TEXT NOT NULL DEFAULT '',
+        author_name TEXT NOT NULL,
+        body TEXT NOT NULL,
+        rating INTEGER NOT NULL DEFAULT 5,
+        helpful_count INTEGER NOT NULL DEFAULT 0,
+        is_helpful_by_me INTEGER NOT NULL DEFAULT 0,
+        is_mine INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL
+      )
+    ''');
   }
 
   Future<void> close() async {

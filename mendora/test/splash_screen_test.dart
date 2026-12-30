@@ -5,6 +5,7 @@ import 'package:mendora/models/repair_guide.dart';
 import 'package:mendora/providers/mendora_provider.dart';
 import 'package:mendora/services/guide_repository.dart';
 import 'package:mendora/services/work_log_service.dart';
+import 'package:mendora/services/comment_service.dart';
 import 'package:mendora/widgets/common/mendora_logo.dart';
 
 void main() {
@@ -41,6 +42,7 @@ void main() {
     final provider = MendoraProvider(
       guideRepository: GuideRepository(preloaded: buildCatalog()),
       workLogService: InMemoryWorkLogService(),
+      commentService: InMemoryCommentService(),
     );
     await provider.initialize();
 
@@ -68,6 +70,7 @@ void main() {
     final provider = MendoraProvider(
       guideRepository: GuideRepository(preloaded: buildCatalog()),
       workLogService: store,
+      commentService: InMemoryCommentService(),
     );
     await provider.initialize();
 

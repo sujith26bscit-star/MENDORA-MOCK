@@ -4,9 +4,11 @@ import '../models/active_repair.dart';
 import '../models/completed_work.dart';
 import '../models/local_repair_place.dart';
 import '../models/repair_category.dart';
+import '../models/repair_comment.dart';
 import '../models/repair_guide.dart';
 import '../models/user_profile.dart';
 import '../services/auth_service.dart';
+import '../services/comment_service.dart';
 import '../services/guide_repository.dart';
 import '../services/local_repair_service.dart';
 import '../services/location_service.dart';
@@ -21,6 +23,7 @@ class MendoraProvider extends ChangeNotifier {
     AuthService? authService,
     LocalRepairService? localRepairService,
     LocationService? locationService,
+    CommentService? commentService,
   })  : _guideRepository = guideRepository ?? GuideRepository(),
         _workLogService = workLogService ?? SqliteWorkLogService(),
         _recommendationService =
@@ -28,7 +31,8 @@ class MendoraProvider extends ChangeNotifier {
         _authService = authService ?? const UnconfiguredAuthService(),
         _localRepairService =
             localRepairService ?? const SampleLocalRepairService(),
-        _locationService = locationService ?? const GeolocatorLocationService();
+        _locationService = locationService ?? const GeolocatorLocationService(),
+        _commentService = commentService ?? SqliteCommentService();
 
   static const String _themeModeKey = 'theme_mode';
   static const String _onboardingKey = 'has_seen_onboarding';
@@ -42,6 +46,7 @@ class MendoraProvider extends ChangeNotifier {
   final AuthService _authService;
   final LocalRepairService _localRepairService;
   final LocationService _locationService;
+  final CommentService _commentService;
 
   bool _isLoading = true;
   String? _errorMessage;
@@ -58,6 +63,7 @@ class MendoraProvider extends ChangeNotifier {
   UserProfile? _userProfile;
   List<LocalRepairPlace> _localRepairs = const [];
   List<LocalRepairPlace> _userSubmittedRepairs = [];
+  List<RepairComment> _comments = [];
   bool _isLocalRepairsLoading = false;
   bool _isLocalRepairsFromFirebase = false;
   String? _localRepairsNotice;
@@ -204,6 +210,8 @@ class MendoraProvider extends ChangeNotifier {
       }
 
       await refreshLocalRepairs();
+
+      _comments = await _commentService.fetchAllComments();
     } catch (error) {
       _errorMessage = 'Could not load Mendora data: $error';
     } finally {
@@ -620,6 +628,88 @@ class MendoraProvider extends ChangeNotifier {
 
   Future<LocationResult> fetchCurrentCoordinates() {
     return _locationService.getCurrentLocation();
+  }
+
+  List<RepairComment> commentsFor(String targetType, String targetId) {
+    return _comments
+        .where(
+          (comment) =>
+              comment.targetType == targetType && comment.targetId == targetId,
+        )
+        .toList();
+  }
+
+  int commentCountFor(String targetType, String targetId) =>
+      commentsFor(targetType, targetId).length;
+
+  double averageRatingFor(String targetType, String targetId) {
+    final list = commentsFor(targetType, targetId);
+    if (list.isEmpty) {
+      return 0;
+    }
+    final total = list.fold<int>(0, (sum, item) => sum + item.rating);
+    return total / list.length;
+  }
+
+  Future<void> addComment({
+    required String targetType,
+    required String targetId,
+    required String targetTitle,
+    required String body,
+    required int rating,
+  }) async {
+    final trimmed = body.trim();
+    if (trimmed.isEmpty) {
+      return;
+    }
+    final comment = RepairComment(
+      targetType: targetType,
+      targetId: targetId,
+      targetTitle: targetTitle,
+      authorName: _userProfile?.name ?? 'Guest Fixer',
+      body: trimmed,
+      rating: rating.clamp(1, 5),
+      createdAt: DateTime.now(),
+      isMine: true,
+    );
+    final saved = await _commentService.insertComment(comment);
+    _comments = [saved, ..._comments];
+    notifyListeners();
+  }
+
+  Future<void> toggleCommentHelpful(RepairComment comment) async {
+    final nextHelpful = !comment.isHelpfulByMe;
+    final nextCount =
+        (comment.helpfulCount + (nextHelpful ? 1 : -1)).clamp(0, 999999);
+    final updated = comment.copyWith(
+      isHelpfulByMe: nextHelpful,
+      helpfulCount: nextCount,
+    );
+    final index = _comments.indexWhere((item) => item.id == comment.id);
+    if (index >= 0) {
+      _comments[index] = updated;
+    }
+    await _commentService.updateComment(updated);
+    notifyListeners();
+  }
+
+  Future<void> deleteComment(RepairComment comment) async {
+    final id = comment.id;
+    if (id == null) {
+      return;
+    }
+    _comments = _comments.where((item) => item.id != id).toList();
+    await _commentService.deleteComment(id);
+    notifyListeners();
+  }
+
+  Future<void> restoreComment(RepairComment comment) async {
+    final saved = await _commentService.insertComment(
+      comment.copyWith(id: null),
+    );
+    _comments = [saved, ..._comments]
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    notifyListeners();
   }
 
   List<LocalRepairPlace> _recomputeDistancesAndSort(

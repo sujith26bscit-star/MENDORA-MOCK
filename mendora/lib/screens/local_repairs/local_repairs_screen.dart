@@ -6,9 +6,11 @@ import '../../core/theme/app_colors.dart';
 import '../../core/utils/icon_mapper.dart';
 import '../../models/local_repair_place.dart';
 import '../../models/repair_category.dart';
+import '../../models/repair_comment.dart';
 import '../../providers/mendora_provider.dart';
 import '../../widgets/common/empty_state_view.dart';
 import '../../widgets/local_repair_card.dart';
+import '../comments/repair_comments_screen.dart';
 import 'submit_recommendation_screen.dart';
 
 class LocalRepairsScreen extends StatefulWidget {
@@ -201,7 +203,41 @@ class _LocalRepairsScreenState extends State<LocalRepairsScreen> {
                       .toList(),
                 ),
               ],
-              const SizedBox(height: 18),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 48),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  onPressed: () {
+                    Navigator.of(sheetContext).pop();
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => RepairCommentsScreen(
+                          targetType: CommentTargetType.localRepair,
+                          targetId: place.id,
+                          targetTitle: place.name,
+                        ),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.rate_review_outlined, size: 18),
+                  label: Consumer<MendoraProvider>(
+                    builder: (_, state, __) {
+                      final count = state.commentCountFor(
+                        CommentTargetType.localRepair,
+                        place.id,
+                      );
+                      return Text('Reviews & Comments ($count)');
+                    },
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
               Row(
                 children: [
                   if (place.phone.isNotEmpty)

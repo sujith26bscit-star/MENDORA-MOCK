@@ -8,6 +8,7 @@ import 'package:mendora/screens/local_repairs/local_repairs_screen.dart';
 import 'package:mendora/services/guide_repository.dart';
 import 'package:mendora/services/local_repair_service.dart';
 import 'package:mendora/services/work_log_service.dart';
+import 'package:mendora/services/comment_service.dart';
 import 'package:provider/provider.dart';
 
 class _FakeFirestoreRepairService implements LocalRepairService {
@@ -115,6 +116,7 @@ void main() {
         ),
       ),
       workLogService: InMemoryWorkLogService(),
+      commentService: InMemoryCommentService(),
       localRepairService: _FakeFirestoreRepairService(),
     );
     await provider.initialize();

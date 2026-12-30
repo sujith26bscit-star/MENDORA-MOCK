@@ -9,6 +9,7 @@ import 'package:mendora/screens/auth/login_screen.dart';
 import 'package:mendora/services/auth_service.dart';
 import 'package:mendora/services/guide_repository.dart';
 import 'package:mendora/services/work_log_service.dart';
+import 'package:mendora/services/comment_service.dart';
 import 'package:provider/provider.dart';
 
 class _FakeAuthService implements AuthService {
@@ -102,6 +103,7 @@ void main() {
         ),
       ),
       workLogService: InMemoryWorkLogService(),
+      commentService: InMemoryCommentService(),
       authService: auth,
     );
     await provider.initialize();

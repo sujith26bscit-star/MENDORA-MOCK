@@ -6,6 +6,7 @@ import 'package:mendora/models/repair_step.dart';
 import 'package:mendora/providers/mendora_provider.dart';
 import 'package:mendora/services/guide_repository.dart';
 import 'package:mendora/services/work_log_service.dart';
+import 'package:mendora/services/comment_service.dart';
 
 void main() {
   testWidgets('renders Mendora shell and navigates across tabs', (tester) async {
@@ -46,6 +47,7 @@ void main() {
     final provider = MendoraProvider(
       guideRepository: GuideRepository(preloaded: catalog),
       workLogService: InMemoryWorkLogService(),
+      commentService: InMemoryCommentService(),
     );
     await provider.initialize();
 

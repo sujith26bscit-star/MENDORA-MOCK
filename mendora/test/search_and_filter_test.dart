@@ -9,6 +9,7 @@ import 'package:mendora/screens/topics/topics_screen.dart';
 import 'package:mendora/services/guide_repository.dart';
 import 'package:mendora/services/local_repair_service.dart';
 import 'package:mendora/services/work_log_service.dart';
+import 'package:mendora/services/comment_service.dart';
 import 'package:provider/provider.dart';
 
 class _TestLocalRepairService implements LocalRepairService {
@@ -120,6 +121,7 @@ void main() {
         ),
       ),
       workLogService: InMemoryWorkLogService(),
+      commentService: InMemoryCommentService(),
       localRepairService: _TestLocalRepairService(),
     );
     await provider.initialize();

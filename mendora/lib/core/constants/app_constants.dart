@@ -7,7 +7,7 @@ class AppConstants {
 
   static const String guidesAssetPath = 'assets/data/repair_guides.json';
   static const String databaseName = 'mendora.db';
-  static const int databaseVersion = 1;
+  static const int databaseVersion = 2;
 
   static const double spacingXs = 4;
   static const double spacingSm = 8;

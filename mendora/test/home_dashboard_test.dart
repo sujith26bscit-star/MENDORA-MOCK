@@ -7,6 +7,7 @@ import 'package:mendora/providers/mendora_provider.dart';
 import 'package:mendora/screens/home/home_screen.dart';
 import 'package:mendora/services/guide_repository.dart';
 import 'package:mendora/services/work_log_service.dart';
+import 'package:mendora/services/comment_service.dart';
 import 'package:provider/provider.dart';
 
 void main() {
@@ -64,6 +65,7 @@ void main() {
         ),
       ),
       workLogService: InMemoryWorkLogService(),
+      commentService: InMemoryCommentService(),
     );
     await provider.initialize();
 

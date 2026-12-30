@@ -4,10 +4,13 @@ import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../core/utils/icon_mapper.dart';
+import '../../models/repair_comment.dart';
 import '../../models/repair_guide.dart';
 import '../../providers/mendora_provider.dart';
+import '../../widgets/comment_tile.dart';
 import '../../widgets/common/empty_state_view.dart';
 import '../../widgets/step_tile.dart';
+import '../comments/repair_comments_screen.dart';
 
 class GuideDetailScreen extends StatelessWidget {
   const GuideDetailScreen({
@@ -325,6 +328,65 @@ class GuideDetailScreen extends StatelessWidget {
                 onToggle: () => provider.toggleStep(guide.id, step.order),
               ),
             ),
+          ),
+          const SizedBox(height: AppConstants.spacingMd),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Community comments (${provider.commentCountFor(CommentTargetType.guide, guide.id)})',
+                style: theme.textTheme.titleLarge,
+              ),
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => RepairCommentsScreen(
+                        targetType: CommentTargetType.guide,
+                        targetId: guide.id,
+                        targetTitle: guide.title,
+                      ),
+                    ),
+                  );
+                },
+                child: const Text('View all'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ...provider
+              .commentsFor(CommentTargetType.guide, guide.id)
+              .take(2)
+              .map(
+                (comment) => Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: CommentTile(
+                    comment: comment,
+                    onToggleHelpful: () =>
+                        provider.toggleCommentHelpful(comment),
+                  ),
+                ),
+              ),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(double.infinity, 48),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => RepairCommentsScreen(
+                    targetType: CommentTargetType.guide,
+                    targetId: guide.id,
+                    targetTitle: guide.title,
+                  ),
+                ),
+              );
+            },
+            icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
+            label: const Text('Write a comment or tip'),
           ),
         ],
       ),
