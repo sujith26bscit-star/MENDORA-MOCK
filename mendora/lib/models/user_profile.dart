@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'user_role.dart';
 
 class UserProfile {
   const UserProfile({
@@ -9,6 +10,7 @@ class UserProfile {
     this.photoPath,
     this.bio = '',
     this.location = '',
+    this.role = UserRole.user,
   });
 
   final String name;
@@ -18,6 +20,7 @@ class UserProfile {
   final String? photoPath;
   final String bio;
   final String location;
+  final UserRole role;
 
   String get initials {
     final parts = name
@@ -43,6 +46,7 @@ class UserProfile {
     bool clearPhoto = false,
     String? bio,
     String? location,
+    UserRole? role,
   }) {
     return UserProfile(
       name: name ?? this.name,
@@ -52,6 +56,7 @@ class UserProfile {
       photoPath: clearPhoto ? null : (photoPath ?? this.photoPath),
       bio: bio ?? this.bio,
       location: location ?? this.location,
+      role: role ?? this.role,
     );
   }
 
@@ -64,6 +69,7 @@ class UserProfile {
       if (photoPath != null && photoPath!.isNotEmpty) 'photoPath': photoPath,
       'bio': bio,
       'location': location,
+      'role': role.name,
     };
   }
 
@@ -78,6 +84,7 @@ class UserProfile {
       photoPath: json['photoPath'] as String?,
       bio: json['bio'] as String? ?? '',
       location: json['location'] as String? ?? '',
+      role: UserRole.fromClaim(json['role']),
     );
   }
 

@@ -109,4 +109,28 @@ Until Firestore is populated or reachable, Mendora displays bundled sample local
 2. Android 13+ notification permission (`POST_NOTIFICATIONS`) is already declared in `android/app/src/main/AndroidManifest.xml`.
 3. When Firebase is connected, live messages arrive via `FirebaseMessaging.onMessage` and persist offline in the SQLite `app_notifications` table. You can copy the device **FCM Token** directly from **Notifications**.
 
+### Role-Based Admin Access (Custom Claims)
+
+Admin Portal access (`lib/screens/admin/admin_login_screen.dart`) never uses hardcoded client passwords. Assign roles server-side with the Firebase Admin SDK:
+
+```js
+await admin.auth().setCustomUserClaims(uid, { role: 'admin' }); // or 'moderator'
+```
+
+Enforce the same claims in Firestore Security Rules:
+
+```js
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /local_repairs/{docId} {
+      allow read: if true;
+      allow create: if request.auth != null;
+      allow update: if request.auth.token.role in ['admin', 'moderator'];
+      allow delete: if request.auth.token.role == 'admin';
+    }
+  }
+}
+```
+
 > Note: Release builds currently use the debug signing config. Configure a production keystore in `android/app/build.gradle.kts` before publishing.

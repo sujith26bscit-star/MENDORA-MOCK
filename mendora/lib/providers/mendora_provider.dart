@@ -10,6 +10,7 @@ import '../models/repair_comment.dart';
 import '../models/repair_guide.dart';
 import '../models/repair_tutorial.dart';
 import '../models/user_profile.dart';
+import '../models/user_role.dart';
 import '../services/auth_service.dart';
 import '../services/comment_service.dart';
 import '../services/guide_repository.dart';
@@ -164,7 +165,10 @@ class MendoraProvider extends ChangeNotifier {
   ThemeMode get themeMode => _themeMode;
   bool get hasSeenOnboarding => _hasSeenOnboarding;
   UserProfile? get userProfile => _userProfile;
+  UserRole get currentRole => _userProfile?.role ?? UserRole.user;
+  bool get canAccessAdminPortal => currentRole.canAccessAdminPortal;
   bool get isRegistered => _userProfile != null;
+  List<RepairComment> get allComments => List.unmodifiable(_comments);
   bool get isFirebaseConfigured => _authService.isFirebaseConfigured;
   List<LocalRepairPlace> get localRepairs => List.unmodifiable(_localRepairs);
   bool get isLocalRepairsLoading => _isLocalRepairsLoading;
@@ -627,6 +631,79 @@ class MendoraProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> signInAsAdmin({
+    required String email,
+    required String password,
+  }) async {
+    final profile = await _authService.signInAsAdmin(
+      email: email,
+      password: password,
+    );
+    if (!profile.role.canAccessAdminPortal) {
+      throw const AuthException(
+        'Access denied: insufficient role privileges.',
+      );
+    }
+    _userProfile = profile;
+    _hasSeenOnboarding = true;
+    await _workLogService.savePreference(_onboardingKey, 'true');
+    await _workLogService.savePreference(
+      _userProfileKey,
+      profile.toJsonString(),
+    );
+    notifyListeners();
+  }
+
+  Future<void> adminTogglePlaceVerified(String placeId) async {
+    if (!currentRole.canVerifyLocalRepairs) {
+      return;
+    }
+    _localRepairs = _localRepairs.map((place) {
+      if (place.id != placeId) {
+        return place;
+      }
+      return LocalRepairPlace(
+        id: place.id,
+        name: place.name,
+        categoryId: place.categoryId,
+        rating: place.rating,
+        reviewCount: place.reviewCount,
+        distanceKm: place.distanceKm,
+        address: place.address,
+        city: place.city,
+        phone: place.phone,
+        priceHint: place.priceHint,
+        isOpenNow: place.isOpenNow,
+        hoursLabel: place.hoursLabel,
+        verified: !place.verified,
+        specialties: place.specialties,
+        summary: place.summary,
+        latitude: place.latitude,
+        longitude: place.longitude,
+      );
+    }).toList();
+    notifyListeners();
+  }
+
+  Future<void> adminDeleteLocalRepair(String placeId) async {
+    if (!currentRole.canDeleteRecommendations) {
+      return;
+    }
+    _localRepairs =
+        _localRepairs.where((place) => place.id != placeId).toList();
+    _userSubmittedRepairs =
+        _userSubmittedRepairs.where((place) => place.id != placeId).toList();
+    _favoriteLocalRepairIds.remove(placeId);
+    notifyListeners();
+  }
+
+  Future<void> adminDeleteComment(RepairComment comment) async {
+    if (!currentRole.canModerateComments) {
+      return;
+    }
+    await deleteComment(comment);
+  }
+
   /// Registers a user via Firebase Auth when configured, or falls back to
   /// local profile-only storage (never storing plaintext passwords).
   Future<void> registerUser({
@@ -687,6 +764,8 @@ class MendoraProvider extends ChangeNotifier {
       photoPath: clearPhoto ? null : (photoPath ?? existing?.photoPath),
       bio: bio.trim(),
       location: location.trim(),
+      // Never allow profile edits to escalate privileges.
+      role: existing?.role ?? UserRole.user,
     );
     _userProfile = updated;
     await _workLogService.savePreference(

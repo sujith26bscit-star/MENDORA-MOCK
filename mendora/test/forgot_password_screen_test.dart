@@ -27,6 +27,14 @@ class _FakeResetAuthService implements AuthService {
   }
 
   @override
+  Future<UserProfile> signInAsAdmin({
+    required String email,
+    required String password,
+  }) async {
+    throw const AuthException('Not used');
+  }
+
+  @override
   Future<UserProfile> registerWithEmail({
     required String name,
     required String email,

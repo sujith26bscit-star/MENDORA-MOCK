@@ -5,6 +5,8 @@ import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../providers/mendora_provider.dart';
 import '../../widgets/common/profile_avatar.dart';
+import '../admin/admin_dashboard_screen.dart';
+import '../admin/admin_login_screen.dart';
 import '../auth/login_screen.dart';
 import '../auth/register_screen.dart';
 import '../favourites/favourites_screen.dart';
@@ -445,6 +447,37 @@ class SettingsScreen extends StatelessWidget {
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => const OnboardingScreen(isReplay: true),
+                      ),
+                    );
+                  },
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      Icons.admin_panel_settings_outlined,
+                      color: theme.colorScheme.primary,
+                      size: 20,
+                    ),
+                  ),
+                  title: const Text('Admin Portal'),
+                  subtitle: Text(
+                    provider.canAccessAdminPortal
+                        ? '${provider.currentRole.label} • Open moderation console'
+                        : 'Role-based access for admins & moderators',
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => provider.canAccessAdminPortal
+                            ? const AdminDashboardScreen()
+                            : const AdminLoginScreen(),
                       ),
                     );
                   },

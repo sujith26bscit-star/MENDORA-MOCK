@@ -38,6 +38,14 @@ class _FakeAuthService implements AuthService {
   }
 
   @override
+  Future<UserProfile> signInAsAdmin({
+    required String email,
+    required String password,
+  }) async {
+    throw const AuthException('Access denied');
+  }
+
+  @override
   Future<UserProfile> registerWithEmail({
     required String name,
     required String email,

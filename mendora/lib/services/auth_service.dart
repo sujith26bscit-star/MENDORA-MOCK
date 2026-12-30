@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import '../models/user_profile.dart';
+import '../models/user_role.dart';
 
 class AuthException implements Exception {
   const AuthException(this.message);
@@ -14,6 +15,13 @@ abstract class AuthService {
   bool get isFirebaseConfigured;
 
   Future<UserProfile> signInWithEmail({
+    required String email,
+    required String password,
+  });
+
+  /// Authenticates an admin or moderator strictly by verifying the server-set
+  /// Firebase custom claim `role` on a freshly refreshed ID token.
+  Future<UserProfile> signInAsAdmin({
     required String email,
     required String password,
   });
@@ -61,6 +69,8 @@ class FirebaseAuthService implements AuthService {
       if (user == null) {
         throw const AuthException('Sign in failed. Please try again.');
       }
+      final tokenResult = await user.getIdTokenResult();
+      final role = UserRole.fromClaim(tokenResult.claims?['role']);
       final fallbackName = (user.email ?? email).split('@').first;
       return UserProfile(
         name: (user.displayName?.trim().isNotEmpty ?? false)
@@ -69,12 +79,59 @@ class FirebaseAuthService implements AuthService {
         email: user.email ?? email.trim().toLowerCase(),
         phone: user.phoneNumber ?? '',
         createdAt: user.metadata.creationTime ?? DateTime.now(),
+        role: role,
       );
     } on FirebaseAuthException catch (error) {
       throw AuthException(_mapFirebaseError(error));
     } catch (_) {
       throw const AuthException(
         'Unable to sign in right now. Check your connection and try again.',
+      );
+    }
+  }
+
+  @override
+  Future<UserProfile> signInAsAdmin({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final credential = await _auth.signInWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+      final user = credential.user;
+      if (user == null) {
+        throw const AuthException('Sign in failed. Please try again.');
+      }
+
+      // Force token refresh so revoked or newly granted role claims take effect immediately.
+      final tokenResult = await user.getIdTokenResult(true);
+      final role = UserRole.fromClaim(tokenResult.claims?['role']);
+      if (!role.canAccessAdminPortal) {
+        await _auth.signOut();
+        throw const AuthException(
+          'Access denied: this account does not have admin or moderator privileges.',
+        );
+      }
+
+      final fallbackName = (user.email ?? email).split('@').first;
+      return UserProfile(
+        name: (user.displayName?.trim().isNotEmpty ?? false)
+            ? user.displayName!.trim()
+            : fallbackName,
+        email: user.email ?? email.trim().toLowerCase(),
+        phone: user.phoneNumber ?? '',
+        createdAt: user.metadata.creationTime ?? DateTime.now(),
+        role: role,
+      );
+    } on AuthException {
+      rethrow;
+    } on FirebaseAuthException catch (error) {
+      throw AuthException(_mapFirebaseError(error));
+    } catch (_) {
+      throw const AuthException(
+        'Unable to verify admin credentials. Please try again.',
       );
     }
   }
@@ -209,6 +266,17 @@ class UnconfiguredAuthService implements AuthService {
     required String password,
   }) async {
     throw const AuthException(_setupMessage);
+  }
+
+  @override
+  Future<UserProfile> signInAsAdmin({
+    required String email,
+    required String password,
+  }) async {
+    throw const AuthException(
+      'Admin login requires Firebase Auth with server-assigned role custom '
+      'claims (`role: "admin"` or `"moderator"`). Connect Firebase first.',
+    );
   }
 
   @override
