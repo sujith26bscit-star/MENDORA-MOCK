@@ -203,17 +203,69 @@ class MendoraProvider extends ChangeNotifier {
   }
 
   List<RepairGuide> searchGuides(String query) {
+    return filterGuides(query: query);
+  }
+
+  List<RepairGuide> filterGuides({
+    String query = '',
+    String? categoryId,
+    RepairDifficulty? difficulty,
+    bool quickOnly = false,
+    bool savedOnly = false,
+  }) {
     final trimmed = query.trim().toLowerCase();
-    if (trimmed.isEmpty) {
-      return _guides;
-    }
     return _guides.where((guide) {
+      if (categoryId != null &&
+          categoryId.isNotEmpty &&
+          guide.categoryId != categoryId) {
+        return false;
+      }
+      if (difficulty != null && guide.difficulty != difficulty) {
+        return false;
+      }
+      if (quickOnly && guide.estimatedMinutes > 25) {
+        return false;
+      }
+      if (savedOnly && !_bookmarkedGuideIds.contains(guide.id)) {
+        return false;
+      }
+      if (trimmed.isEmpty) {
+        return true;
+      }
       final categoryName = categoryById(guide.categoryId)?.name ?? '';
       return guide.title.toLowerCase().contains(trimmed) ||
           guide.summary.toLowerCase().contains(trimmed) ||
           categoryName.toLowerCase().contains(trimmed) ||
           guide.tools.any((tool) => tool.toLowerCase().contains(trimmed)) ||
           guide.materials.any((mat) => mat.toLowerCase().contains(trimmed));
+    }).toList();
+  }
+
+  List<LocalRepairPlace> filterLocalRepairs({
+    String query = '',
+    String? categoryId,
+    bool openNowOnly = false,
+  }) {
+    final trimmed = query.trim().toLowerCase();
+    return _localRepairs.where((place) {
+      if (categoryId != null &&
+          categoryId.isNotEmpty &&
+          place.categoryId != categoryId) {
+        return false;
+      }
+      if (openNowOnly && !place.isOpenNow) {
+        return false;
+      }
+      if (trimmed.isEmpty) {
+        return true;
+      }
+      final categoryName = categoryById(place.categoryId)?.name ?? '';
+      return place.name.toLowerCase().contains(trimmed) ||
+          place.city.toLowerCase().contains(trimmed) ||
+          place.address.toLowerCase().contains(trimmed) ||
+          categoryName.toLowerCase().contains(trimmed) ||
+          place.summary.toLowerCase().contains(trimmed) ||
+          place.specialties.any((s) => s.toLowerCase().contains(trimmed));
     }).toList();
   }
 

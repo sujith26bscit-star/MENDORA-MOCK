@@ -27,6 +27,19 @@ class _LocalRepairsScreenState extends State<LocalRepairsScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
   String? _selectedCategoryId;
+  bool _openNowOnly = false;
+
+  bool get _hasActiveFilters =>
+      _query.trim().isNotEmpty || _selectedCategoryId != null || _openNowOnly;
+
+  void _clearFilters() {
+    _searchController.clear();
+    setState(() {
+      _query = '';
+      _selectedCategoryId = null;
+      _openNowOnly = false;
+    });
+  }
 
   @override
   void initState() {
@@ -232,24 +245,16 @@ class _LocalRepairsScreenState extends State<LocalRepairsScreen> {
     final provider = context.watch<MendoraProvider>();
     final isLive = provider.isLocalRepairsFromFirebase;
 
-    final filtered = provider.localRepairs.where((place) {
-      if (_selectedCategoryId != null &&
-          place.categoryId != _selectedCategoryId) {
-        return false;
-      }
-      final trimmed = _query.trim().toLowerCase();
-      if (trimmed.isEmpty) {
-        return true;
-      }
-      return place.name.toLowerCase().contains(trimmed) ||
-          place.city.toLowerCase().contains(trimmed) ||
-          place.address.toLowerCase().contains(trimmed) ||
-          place.specialties.any((s) => s.toLowerCase().contains(trimmed));
-    }).toList();
+    final filtered = provider.filterLocalRepairs(
+      query: _query,
+      categoryId: _selectedCategoryId,
+      openNowOnly: _openNowOnly,
+    );
 
-    final primaryCategoryIds = ['mobile', 'laptop', 'electrical', 'plumbing', 'vehicle'];
+    final activeCategoryIds =
+        provider.localRepairs.map((place) => place.categoryId).toSet();
     final filterCategories = provider.categories
-        .where((c) => primaryCategoryIds.contains(c.id))
+        .where((c) => activeCategoryIds.contains(c.id))
         .toList();
 
     return Scaffold(
@@ -360,9 +365,35 @@ class _LocalRepairsScreenState extends State<LocalRepairsScreen> {
                           ),
                         ),
                       ),
+                      FilterChip(
+                        label: const Text('Open now'),
+                        selected: _openNowOnly,
+                        onSelected: (selected) =>
+                            setState(() => _openNowOnly = selected),
+                      ),
                     ],
                   ),
                 ),
+                if (_hasActiveFilters) ...[
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '${filtered.length} matching '
+                          '${filtered.length == 1 ? 'repair pro' : 'repair pros'}',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: theme.colorScheme.primary,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: _clearFilters,
+                        child: const Text('Clear filters'),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),

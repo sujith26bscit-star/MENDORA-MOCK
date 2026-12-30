@@ -5,6 +5,7 @@ import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../core/utils/icon_mapper.dart';
+import '../../models/local_repair_place.dart';
 import '../../models/repair_category.dart';
 import '../../models/repair_guide.dart';
 import '../../providers/mendora_provider.dart';
@@ -41,11 +42,24 @@ class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
   _HomeFilter _activeFilter = _HomeFilter.all;
+  String? _selectedCategoryId;
+
+  bool get _hasActiveQueryOrCategory =>
+      _query.trim().isNotEmpty || _selectedCategoryId != null;
 
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _clearAllFilters() {
+    _searchController.clear();
+    setState(() {
+      _query = '';
+      _selectedCategoryId = null;
+      _activeFilter = _HomeFilter.all;
+    });
   }
 
   void _openGuide(BuildContext context, RepairGuide guide) {
@@ -65,20 +79,20 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   List<RepairGuide> _applyFilter(MendoraProvider provider) {
-    final base = _activeFilter == _HomeFilter.all
-        ? provider.recommendedGuides
-        : provider.guides;
+    if (_activeFilter == _HomeFilter.all &&
+        _query.trim().isEmpty &&
+        _selectedCategoryId == null) {
+      return provider.recommendedGuides;
+    }
 
-    return switch (_activeFilter) {
-      _HomeFilter.all => base,
-      _HomeFilter.quickFixes =>
-        base.where((guide) => guide.estimatedMinutes <= 25).toList(),
-      _HomeFilter.easy => base
-          .where((guide) => guide.difficulty == RepairDifficulty.easy)
-          .toList(),
-      _HomeFilter.saved =>
-        base.where((guide) => provider.isBookmarked(guide.id)).toList(),
-    };
+    return provider.filterGuides(
+      query: _query,
+      categoryId: _selectedCategoryId,
+      difficulty:
+          _activeFilter == _HomeFilter.easy ? RepairDifficulty.easy : null,
+      quickOnly: _activeFilter == _HomeFilter.quickFixes,
+      savedOnly: _activeFilter == _HomeFilter.saved,
+    );
   }
 
   @override
@@ -86,9 +100,14 @@ class _HomeScreenState extends State<HomeScreen> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final provider = context.watch<MendoraProvider>();
-    final isSearching = _query.trim().isNotEmpty;
-    final searchResults =
-        isSearching ? provider.searchGuides(_query) : const <RepairGuide>[];
+    final isSearching = _hasActiveQueryOrCategory;
+    final searchResults = isSearching ? _applyFilter(provider) : const <RepairGuide>[];
+    final matchingLocalRepairs = isSearching
+        ? provider.filterLocalRepairs(
+            query: _query,
+            categoryId: _selectedCategoryId,
+          )
+        : const <LocalRepairPlace>[];
     final filteredRecommendations = _applyFilter(provider);
     final topPick =
         filteredRecommendations.isNotEmpty ? filteredRecommendations.first : null;
@@ -239,7 +258,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             Icons.search_rounded,
                             color: theme.colorScheme.primary,
                           ),
-                          suffixIcon: isSearching
+                          suffixIcon: _query.isNotEmpty
                               ? IconButton(
                                   onPressed: () {
                                     _searchController.clear();
@@ -252,6 +271,36 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                     ),
+                    if (isSearching && provider.categories.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            FilterChip(
+                              label: const Text('All'),
+                              selected: _selectedCategoryId == null,
+                              onSelected: (_) =>
+                                  setState(() => _selectedCategoryId = null),
+                            ),
+                            const SizedBox(width: 8),
+                            ...provider.categories.map(
+                              (category) => Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: FilterChip(
+                                  label: Text(category.name.split(' ').first),
+                                  selected: _selectedCategoryId == category.id,
+                                  onSelected: (selected) => setState(
+                                    () => _selectedCategoryId =
+                                        selected ? category.id : null,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -260,33 +309,94 @@ class _HomeScreenState extends State<HomeScreen> {
             if (isSearching)
               SliverPadding(
                 padding: const EdgeInsets.all(AppConstants.spacingMd),
-                sliver: searchResults.isEmpty
-                    ? const SliverFillRemaining(
+                sliver: (searchResults.isEmpty && matchingLocalRepairs.isEmpty)
+                    ? SliverFillRemaining(
                         hasScrollBody: false,
                         child: EmptyStateView(
                           icon: Icons.search_off_rounded,
-                          title: 'No matching guides',
+                          title: 'No matching results',
                           message:
-                              'Try searching for another tool, symptom, or repair topic.',
+                              'Try searching for another tool, symptom, or clearing your category filter.',
+                          actionLabel: 'Clear filters',
+                          onAction: _clearAllFilters,
                         ),
                       )
-                    : SliverList.separated(
-                        itemCount: searchResults.length,
-                        separatorBuilder: (_, __) =>
-                            const SizedBox(height: 12),
-                        itemBuilder: (context, index) {
-                          final guide = searchResults[index];
-                          return GuideCard(
-                            guide: guide,
-                            category: provider.categoryById(guide.categoryId),
-                            activeRepair: provider.activeRepairFor(guide.id),
-                            isBookmarked: provider.isBookmarked(guide.id),
-                            isCompleted: provider.isGuideCompleted(guide.id),
-                            onTap: () => _openGuide(context, guide),
-                            onToggleBookmark: () =>
-                                provider.toggleBookmark(guide.id),
-                          );
-                        },
+                    : SliverList(
+                        delegate: SliverChildListDelegate([
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  '${searchResults.length} '
+                                  '${searchResults.length == 1 ? 'guide' : 'guides'}'
+                                  ' • ${matchingLocalRepairs.length} '
+                                  '${matchingLocalRepairs.length == 1 ? 'local pro' : 'local pros'}',
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                    color: theme.colorScheme.primary,
+                                  ),
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: _clearAllFilters,
+                                child: const Text('Clear all'),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          if (searchResults.isNotEmpty) ...[
+                            Text(
+                              'Repair guides',
+                              style: theme.textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 10),
+                            ...searchResults.map(
+                              (guide) => Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: GuideCard(
+                                  guide: guide,
+                                  category:
+                                      provider.categoryById(guide.categoryId),
+                                  activeRepair:
+                                      provider.activeRepairFor(guide.id),
+                                  isBookmarked:
+                                      provider.isBookmarked(guide.id),
+                                  isCompleted:
+                                      provider.isGuideCompleted(guide.id),
+                                  onTap: () => _openGuide(context, guide),
+                                  onToggleBookmark: () =>
+                                      provider.toggleBookmark(guide.id),
+                                ),
+                              ),
+                            ),
+                          ],
+                          if (matchingLocalRepairs.isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              'Local repair pros',
+                              style: theme.textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 10),
+                            ...matchingLocalRepairs.map(
+                              (place) => Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: LocalRepairCard(
+                                  place: place,
+                                  category:
+                                      provider.categoryById(place.categoryId),
+                                  onTap: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => LocalRepairsScreen(
+                                          initialCategoryId: place.categoryId,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ),
+                          ],
+                        ]),
                       ),
               )
             else ...[
