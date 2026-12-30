@@ -72,7 +72,18 @@ class MendoraProvider extends ChangeNotifier {
         limit: 5,
       );
 
-  Future<void> initialize() async {
+  Future<void>? _initFuture;
+
+  Future<void> initialize() {
+    final existing = _initFuture;
+    if (existing != null && _isLoading) {
+      return existing;
+    }
+    _initFuture = _performInitialize();
+    return _initFuture!;
+  }
+
+  Future<void> _performInitialize() async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();

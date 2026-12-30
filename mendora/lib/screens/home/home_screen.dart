@@ -7,6 +7,7 @@ import '../../models/repair_category.dart';
 import '../../models/repair_guide.dart';
 import '../../providers/mendora_provider.dart';
 import '../../widgets/common/empty_state_view.dart';
+import '../../widgets/common/mendora_logo.dart';
 import '../../widgets/common/section_header.dart';
 import '../../widgets/guide_card.dart';
 import '../../widgets/topic_chip_card.dart';
@@ -80,27 +81,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 child: Row(
                   children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        gradient: isDark
-                            ? AppColors.heroGradientDark
-                            : AppColors.heroGradient,
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.primary.withAlpha(55),
-                            blurRadius: 10,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: const Icon(
-                        Icons.handyman_rounded,
-                        color: Colors.white,
-                        size: 21,
-                      ),
+                    const MendoraLogo(
+                      size: 40,
+                      inverted: false,
                     ),
                     const SizedBox(width: 12),
                     Expanded(

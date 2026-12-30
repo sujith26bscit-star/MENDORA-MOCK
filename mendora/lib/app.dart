@@ -4,14 +4,17 @@ import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
 import 'providers/mendora_provider.dart';
 import 'screens/main_shell.dart';
+import 'screens/splash/splash_screen.dart';
 
 class MendoraApp extends StatelessWidget {
   const MendoraApp({
     super.key,
     required this.provider,
+    this.showSplash = true,
   });
 
   final MendoraProvider provider;
+  final bool showSplash;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +28,7 @@ class MendoraApp extends StatelessWidget {
             theme: AppTheme.light,
             darkTheme: AppTheme.dark,
             themeMode: state.themeMode,
-            home: const MainShell(),
+            home: showSplash ? const SplashScreen() : const MainShell(),
           );
         },
       ),

@@ -49,7 +49,9 @@ void main() {
     );
     await provider.initialize();
 
-    await tester.pumpWidget(MendoraApp(provider: provider));
+    await tester.pumpWidget(
+      MendoraApp(provider: provider, showSplash: false),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Mendora'), findsOneWidget);
