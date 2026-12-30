@@ -597,6 +597,46 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                         IconButton(
+                          tooltip: provider.userLocation != null
+                              ? 'Update GPS location'
+                              : 'Sort nearby using GPS',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: provider.isLocating
+                              ? null
+                              : () async {
+                                  await provider.locateAndSortNearby();
+                                  if (!context.mounted) {
+                                    return;
+                                  }
+                                  final error = provider.locationError;
+                                  if (error != null) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(error),
+                                        behavior: SnackBarBehavior.floating,
+                                      ),
+                                    );
+                                  }
+                                },
+                          icon: provider.isLocating
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : Icon(
+                                  provider.userLocation != null
+                                      ? Icons.my_location_rounded
+                                      : Icons.location_searching_rounded,
+                                  color: provider.userLocation != null
+                                      ? AppColors.success
+                                      : theme.colorScheme.primary,
+                                  size: 20,
+                                ),
+                        ),
+                        IconButton(
                           tooltip: 'Add recommendation',
                           visualDensity: VisualDensity.compact,
                           onPressed: () {

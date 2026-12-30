@@ -37,6 +37,9 @@ class _SubmitRecommendationScreenState
   int _rating = 5;
   bool _isOpenNow = true;
   bool _isSubmitting = false;
+  bool _isFetchingGps = false;
+  double? _latitude;
+  double? _longitude;
 
   static final RegExp _phoneAllowedRegex = RegExp(r'^[0-9+\-\s()]+$');
 
@@ -127,6 +130,8 @@ class _SubmitRecommendationScreenState
         verified: false,
         specialties: _parsedSpecialties,
         summary: _summaryController.text.trim(),
+        latitude: _latitude,
+        longitude: _longitude,
       );
 
       final result =
@@ -469,6 +474,63 @@ class _SubmitRecommendationScreenState
                                   ),
                                 ),
                               ],
+                            ),
+                            const SizedBox(height: 12),
+                            OutlinedButton.icon(
+                              onPressed: _isFetchingGps
+                                  ? null
+                                  : () async {
+                                      setState(() => _isFetchingGps = true);
+                                      final res = await context
+                                          .read<MendoraProvider>()
+                                          .fetchCurrentCoordinates();
+                                      if (!mounted) {
+                                        return;
+                                      }
+                                      setState(() {
+                                        _isFetchingGps = false;
+                                        if (res.coordinates != null) {
+                                          _latitude =
+                                              res.coordinates!.latitude;
+                                          _longitude =
+                                              res.coordinates!.longitude;
+                                        }
+                                      });
+                                      if (!res.isSuccess && context.mounted) {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              res.errorMessage ??
+                                                  'Unable to read GPS location.',
+                                            ),
+                                            behavior: SnackBarBehavior.floating,
+                                          ),
+                                        );
+                                      }
+                                    },
+                              icon: _isFetchingGps
+                                  ? const SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : Icon(
+                                      _latitude != null
+                                          ? Icons.check_circle_rounded
+                                          : Icons.my_location_rounded,
+                                      size: 18,
+                                      color: _latitude != null
+                                          ? AppColors.success
+                                          : theme.colorScheme.primary,
+                                    ),
+                              label: Text(
+                                _latitude != null && _longitude != null
+                                    ? 'GPS attached (${_latitude!.toStringAsFixed(3)}, ${_longitude!.toStringAsFixed(3)})'
+                                    : 'Attach current GPS coordinates (optional)',
+                              ),
                             ),
                             const SizedBox(height: 16),
 

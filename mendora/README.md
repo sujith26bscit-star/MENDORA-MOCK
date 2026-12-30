@@ -93,7 +93,9 @@ Create a collection named **`local_repairs`** in Cloud Firestore with documents 
   "hoursLabel": "9:30 AM – 8:00 PM",
   "verified": true,
   "specialties": ["Screen replacement", "Battery swap", "Charging port"],
-  "summary": "Same-day smartphone diagnostics and genuine-grade parts."
+  "summary": "Same-day smartphone diagnostics and genuine-grade parts.",
+  "latitude": 30.2682,
+  "longitude": -97.7431
 }
 ```
 

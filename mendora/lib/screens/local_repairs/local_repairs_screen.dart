@@ -398,6 +398,102 @@ class _LocalRepairsScreenState extends State<LocalRepairsScreen> {
             ),
           ),
           Divider(color: theme.colorScheme.outline, height: 1),
+          // GPS Location & Radius Filter Bar
+          Container(
+            width: double.infinity,
+            color: provider.userLocation != null
+                ? AppColors.success.withAlpha(18)
+                : theme.colorScheme.surface,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppConstants.spacingMd,
+              vertical: 8,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      provider.userLocation != null
+                          ? Icons.my_location_rounded
+                          : Icons.location_searching_rounded,
+                      size: 17,
+                      color: provider.userLocation != null
+                          ? AppColors.success
+                          : theme.colorScheme.primary,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        provider.isLocating
+                            ? 'Finding your GPS location...'
+                            : provider.userLocation != null
+                                ? 'Sorted nearest first (${provider.userLocation!.formatted})'
+                                : (provider.locationError ??
+                                    'Sort local repair pros by distance'),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: provider.locationError != null
+                              ? AppColors.warning
+                              : theme.colorScheme.onSurface,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    if (provider.isLocating)
+                      const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    else
+                      TextButton.icon(
+                        onPressed: provider.locateAndSortNearby,
+                        icon: Icon(
+                          provider.userLocation != null
+                              ? Icons.refresh_rounded
+                              : Icons.gps_fixed_rounded,
+                          size: 15,
+                        ),
+                        label: Text(
+                          provider.userLocation != null ? 'Update' : 'Use GPS',
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      Text(
+                        'Radius:',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      for (final option in const <double?>[2, 5, 10, 25, null])
+                        Padding(
+                          padding: const EdgeInsets.only(right: 6),
+                          child: ChoiceChip(
+                            label: Text(
+                              option == null ? 'Any' : '${option.round()} km',
+                            ),
+                            selected: provider.maxRadiusKm == option,
+                            onSelected: (_) =>
+                                provider.setRadiusFilter(option),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Divider(color: theme.colorScheme.outline, height: 1),
           if (!isLive)
             Container(
               width: double.infinity,

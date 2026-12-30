@@ -173,6 +173,8 @@ class SampleLocalRepairService implements LocalRepairService {
       verified: true,
       specialties: ['Screen replacement', 'Battery swap', 'Charging port'],
       summary: 'Same-day smartphone diagnostics and genuine-grade parts.',
+      latitude: 30.2682,
+      longitude: -97.7431,
     ),
     LocalRepairPlace(
       id: 'sample-laptop-1',
@@ -190,6 +192,8 @@ class SampleLocalRepairService implements LocalRepairService {
       verified: true,
       specialties: ['Thermal paste', 'Battery & DC jack', 'SSD upgrade'],
       summary: 'Certified technicians for Windows, MacBook, and Linux laptops.',
+      latitude: 30.2795,
+      longitude: -97.7412,
     ),
     LocalRepairPlace(
       id: 'sample-electrical-1',
@@ -207,6 +211,8 @@ class SampleLocalRepairService implements LocalRepairService {
       verified: true,
       specialties: ['GFCI & breakers', 'Ceiling fixtures', 'Wiring check'],
       summary: 'Licensed residential electricians for fast safety troubleshooting.',
+      latitude: 30.2634,
+      longitude: -97.7618,
     ),
     LocalRepairPlace(
       id: 'sample-plumbing-1',
@@ -224,6 +230,8 @@ class SampleLocalRepairService implements LocalRepairService {
       verified: true,
       specialties: ['Leak repair', 'Drain clearing', 'Faucet install'],
       summary: 'Transparent upfront pricing with rapid response for leaks and clogs.',
+      latitude: 30.2741,
+      longitude: -97.7285,
     ),
     LocalRepairPlace(
       id: 'sample-vehicle-1',
@@ -241,6 +249,8 @@ class SampleLocalRepairService implements LocalRepairService {
       verified: true,
       specialties: ['Battery jump/test', 'Wipers & lights', 'Tire service'],
       summary: 'Trusted neighborhood garage for routine diagnostics and road fixes.',
+      latitude: 30.2512,
+      longitude: -97.7114,
     ),
     LocalRepairPlace(
       id: 'sample-mobile-2',
@@ -258,6 +268,8 @@ class SampleLocalRepairService implements LocalRepairService {
       verified: false,
       specialties: ['Tempered glass', 'Speaker cleaning', 'Water check'],
       summary: 'Budget-friendly walk-in repairs and protective accessories.',
+      latitude: 30.2898,
+      longitude: -97.7524,
     ),
   ];
 

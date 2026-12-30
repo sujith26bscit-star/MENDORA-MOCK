@@ -9,6 +9,7 @@ import '../models/user_profile.dart';
 import '../services/auth_service.dart';
 import '../services/guide_repository.dart';
 import '../services/local_repair_service.dart';
+import '../services/location_service.dart';
 import '../services/recommendation_service.dart';
 import '../services/work_log_service.dart';
 
@@ -19,13 +20,15 @@ class MendoraProvider extends ChangeNotifier {
     RecommendationService? recommendationService,
     AuthService? authService,
     LocalRepairService? localRepairService,
+    LocationService? locationService,
   })  : _guideRepository = guideRepository ?? GuideRepository(),
         _workLogService = workLogService ?? SqliteWorkLogService(),
         _recommendationService =
             recommendationService ?? const RecommendationService(),
         _authService = authService ?? const UnconfiguredAuthService(),
         _localRepairService =
-            localRepairService ?? const SampleLocalRepairService();
+            localRepairService ?? const SampleLocalRepairService(),
+        _locationService = locationService ?? const GeolocatorLocationService();
 
   static const String _themeModeKey = 'theme_mode';
   static const String _onboardingKey = 'has_seen_onboarding';
@@ -37,6 +40,7 @@ class MendoraProvider extends ChangeNotifier {
   final RecommendationService _recommendationService;
   final AuthService _authService;
   final LocalRepairService _localRepairService;
+  final LocationService _locationService;
 
   bool _isLoading = true;
   String? _errorMessage;
@@ -55,6 +59,10 @@ class MendoraProvider extends ChangeNotifier {
   bool _isLocalRepairsLoading = false;
   bool _isLocalRepairsFromFirebase = false;
   String? _localRepairsNotice;
+  UserCoordinates? _userLocation;
+  bool _isLocating = false;
+  String? _locationError;
+  double? _maxRadiusKm;
 
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
@@ -72,6 +80,10 @@ class MendoraProvider extends ChangeNotifier {
   bool get isLocalRepairsLoading => _isLocalRepairsLoading;
   bool get isLocalRepairsFromFirebase => _isLocalRepairsFromFirebase;
   String? get localRepairsNotice => _localRepairsNotice;
+  UserCoordinates? get userLocation => _userLocation;
+  bool get isLocating => _isLocating;
+  String? get locationError => _locationError;
+  double? get maxRadiusKm => _maxRadiusKm;
 
   List<ActiveRepair> get activeRepairs {
     final items = _activeRepairs.values.toList()
@@ -245,8 +257,10 @@ class MendoraProvider extends ChangeNotifier {
     String query = '',
     String? categoryId,
     bool openNowOnly = false,
+    double? maxDistanceKm,
   }) {
     final trimmed = query.trim().toLowerCase();
+    final radius = maxDistanceKm ?? _maxRadiusKm;
     return _localRepairs.where((place) {
       if (categoryId != null &&
           categoryId.isNotEmpty &&
@@ -254,6 +268,9 @@ class MendoraProvider extends ChangeNotifier {
         return false;
       }
       if (openNowOnly && !place.isOpenNow) {
+        return false;
+      }
+      if (radius != null && place.distanceKm > radius) {
         return false;
       }
       if (trimmed.isEmpty) {
@@ -520,7 +537,7 @@ class MendoraProvider extends ChangeNotifier {
           .where((p) => !remoteIds.contains(p.id))
           .where((p) => categoryId == null || p.categoryId == categoryId)
           .toList();
-      _localRepairs = [...localOnly, ...result.places];
+      _localRepairs = _recomputeDistancesAndSort([...localOnly, ...result.places]);
       _isLocalRepairsFromFirebase = result.isFromFirebase;
       _localRepairsNotice = result.fallbackReason;
     } catch (_) {
@@ -529,6 +546,67 @@ class MendoraProvider extends ChangeNotifier {
       _isLocalRepairsLoading = false;
       notifyListeners();
     }
+  }
+
+  /// Requests current device GPS coordinates, recalculates real Haversine
+  /// distances for all local repair shops with coordinates, and sorts nearest first.
+  Future<void> locateAndSortNearby() async {
+    _isLocating = true;
+    _locationError = null;
+    notifyListeners();
+
+    try {
+      final result = await _locationService.getCurrentLocation();
+      if (!result.isSuccess) {
+        _locationError = result.errorMessage ?? 'Unable to fetch GPS location.';
+        return;
+      }
+      _userLocation = result.coordinates;
+      _localRepairs = _recomputeDistancesAndSort(_localRepairs);
+    } finally {
+      _isLocating = false;
+      notifyListeners();
+    }
+  }
+
+  void setRadiusFilter(double? maxKm) {
+    _maxRadiusKm = maxKm;
+    notifyListeners();
+  }
+
+  void clearLocationFilter() {
+    _userLocation = null;
+    _maxRadiusKm = null;
+    _locationError = null;
+    notifyListeners();
+  }
+
+  Future<LocationResult> fetchCurrentCoordinates() {
+    return _locationService.getCurrentLocation();
+  }
+
+  List<LocalRepairPlace> _recomputeDistancesAndSort(
+    List<LocalRepairPlace> places,
+  ) {
+    final userLoc = _userLocation;
+    if (userLoc == null) {
+      return places;
+    }
+    final updated = places.map((place) {
+      if (!place.hasCoordinates) {
+        return place;
+      }
+      final km = LocationService.distanceKmBetween(
+        startLat: userLoc.latitude,
+        startLng: userLoc.longitude,
+        endLat: place.latitude!,
+        endLng: place.longitude!,
+      );
+      return place.copyWith(distanceKm: km);
+    }).toList();
+
+    updated.sort((a, b) => a.distanceKm.compareTo(b.distanceKm));
+    return updated;
   }
 
   Future<SubmitLocalRepairResult> submitLocalRepair(

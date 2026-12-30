@@ -15,6 +15,8 @@ class LocalRepairPlace {
     this.verified = false,
     this.specialties = const [],
     this.summary = '',
+    this.latitude,
+    this.longitude,
   });
 
   final String id;
@@ -32,12 +34,42 @@ class LocalRepairPlace {
   final bool verified;
   final List<String> specialties;
   final String summary;
+  final double? latitude;
+  final double? longitude;
+
+  bool get hasCoordinates => latitude != null && longitude != null;
 
   String get distanceLabel {
     if (distanceKm < 1.0) {
       return '${(distanceKm * 1000).round()} m';
     }
     return '${distanceKm.toStringAsFixed(1)} km';
+  }
+
+  LocalRepairPlace copyWith({
+    double? distanceKm,
+    double? latitude,
+    double? longitude,
+  }) {
+    return LocalRepairPlace(
+      id: id,
+      name: name,
+      categoryId: categoryId,
+      rating: rating,
+      reviewCount: reviewCount,
+      distanceKm: distanceKm ?? this.distanceKm,
+      address: address,
+      city: city,
+      phone: phone,
+      priceHint: priceHint,
+      isOpenNow: isOpenNow,
+      hoursLabel: hoursLabel,
+      verified: verified,
+      specialties: specialties,
+      summary: summary,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+    );
   }
 
   factory LocalRepairPlace.fromMap(String id, Map<String, dynamic> map) {
@@ -58,6 +90,8 @@ class LocalRepairPlace {
       verified: map['verified'] as bool? ?? false,
       specialties: rawSpecialties.map((item) => item.toString()).toList(),
       summary: map['summary'] as String? ?? '',
+      latitude: (map['latitude'] as num?)?.toDouble(),
+      longitude: (map['longitude'] as num?)?.toDouble(),
     );
   }
 
@@ -77,6 +111,8 @@ class LocalRepairPlace {
       'verified': verified,
       'specialties': specialties,
       'summary': summary,
+      if (latitude != null) 'latitude': latitude,
+      if (longitude != null) 'longitude': longitude,
     };
   }
 }
