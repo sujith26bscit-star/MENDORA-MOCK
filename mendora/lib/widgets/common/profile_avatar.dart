@@ -4,7 +4,10 @@ import '../../core/theme/app_colors.dart';
 
 /// Displays the user's profile picture from local cache or Firebase Storage URL,
 /// falling back cleanly to a royal-blue gradient initials avatar.
-class ProfileAvatar extends StatelessWidget {
+///
+/// Checks local file existence asynchronously to avoid blocking UI frames
+/// with synchronous disk I/O during scrolling.
+class ProfileAvatar extends StatefulWidget {
   const ProfileAvatar({
     super.key,
     required this.initials,
@@ -24,23 +27,55 @@ class ProfileAvatar extends StatelessWidget {
   final Color borderColor;
   final double borderWidth;
 
-  File? _resolveValidFile() {
-    final path = photoPath;
+  @override
+  State<ProfileAvatar> createState() => _ProfileAvatarState();
+}
+
+class _ProfileAvatarState extends State<ProfileAvatar> {
+  File? _validatedFile;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkFile(widget.photoPath);
+  }
+
+  @override
+  void didUpdateWidget(covariant ProfileAvatar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.photoPath != widget.photoPath) {
+      _checkFile(widget.photoPath);
+    }
+  }
+
+  Future<void> _checkFile(String? path) async {
     if (path == null || path.trim().isEmpty) {
-      return null;
+      if (_validatedFile != null && mounted) {
+        setState(() => _validatedFile = null);
+      }
+      return;
     }
     try {
-      final file = File(path);
-      return file.existsSync() ? file : null;
+      final candidate = File(path);
+      final exists = await candidate.exists();
+      if (!mounted) {
+        return;
+      }
+      final nextFile = exists ? candidate : null;
+      if (_validatedFile?.path != nextFile?.path) {
+        setState(() => _validatedFile = nextFile);
+      }
     } catch (_) {
-      return null;
+      if (_validatedFile != null && mounted) {
+        setState(() => _validatedFile = null);
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final file = _resolveValidFile();
-    final url = photoUrl?.trim();
+    final file = _validatedFile;
+    final url = widget.photoUrl?.trim();
     final hasUrl = url != null && url.isNotEmpty;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -48,41 +83,49 @@ class ProfileAvatar extends StatelessWidget {
     if (file != null) {
       content = Image.file(
         file,
-        width: size,
-        height: size,
+        width: widget.size,
+        height: widget.size,
         fit: BoxFit.cover,
+        cacheWidth: (widget.size * 3).round(),
         errorBuilder: (_, __, ___) => _InitialsFallback(
-          initials: initials,
-          size: size,
+          initials: widget.initials,
+          size: widget.size,
         ),
       );
     } else if (hasUrl) {
       content = Image.network(
         url,
-        width: size,
-        height: size,
+        width: widget.size,
+        height: widget.size,
         fit: BoxFit.cover,
+        cacheWidth: (widget.size * 3).round(),
         errorBuilder: (_, __, ___) => _InitialsFallback(
-          initials: initials,
-          size: size,
+          initials: widget.initials,
+          size: widget.size,
         ),
       );
     } else {
-      content = _InitialsFallback(initials: initials, size: size);
+      content = _InitialsFallback(
+        initials: widget.initials,
+        size: widget.size,
+      );
     }
 
     return Container(
-      width: size,
-      height: size,
+      width: widget.size,
+      height: widget.size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: (file == null && !hasUrl)
             ? (isDark ? AppColors.heroGradientDark : AppColors.heroGradient)
             : null,
-        border: showBorder
-            ? Border.all(color: borderColor, width: borderWidth)
+        border: widget.showBorder
+            ? Border.all(
+                color: widget.borderColor,
+                width: widget.borderWidth,
+              )
             : null,
-        boxShadow: showBorder
+        boxShadow: widget.showBorder
             ? [
                 BoxShadow(
                   color: const Color(0xFF0A244E).withAlpha(55),

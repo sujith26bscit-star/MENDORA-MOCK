@@ -82,7 +82,12 @@ class MendoraProvider extends ChangeNotifier {
   String? _errorMessage;
 
   List<RepairCategory> _categories = const [];
+  Map<String, RepairCategory> _categoryByIdMap = const {};
   List<RepairGuide> _guides = const [];
+  Map<String, RepairGuide> _guideByIdMap = const {};
+  int _recommendationsVersion = 0;
+  int _cachedRecommendationsVersion = -1;
+  List<RepairGuide> _cachedRecommendations = const [];
   List<RepairTutorial> _tutorials = const [];
   final Set<String> _completedTutorialIds = {};
   final Set<String> _completedLessonKeys = {};
@@ -212,8 +217,9 @@ class MendoraProvider extends ChangeNotifier {
         (sum, item) => sum + item.durationMinutes,
       );
 
-  List<RepairGuide> get recommendedGuides =>
-      _recommendationService.rankRecommendations(
+  List<RepairGuide> get recommendedGuides {
+    if (_cachedRecommendationsVersion != _recommendationsVersion) {
+      _cachedRecommendations = _recommendationService.rankRecommendations(
         guides: _guides,
         focusTopics: _focusTopics,
         bookmarkedGuideIds: _bookmarkedGuideIds,
@@ -221,6 +227,10 @@ class MendoraProvider extends ChangeNotifier {
         completedWorks: _completedWorks,
         limit: 5,
       );
+      _cachedRecommendationsVersion = _recommendationsVersion;
+    }
+    return _cachedRecommendations;
+  }
 
   Future<void>? _initFuture;
 
@@ -241,7 +251,14 @@ class MendoraProvider extends ChangeNotifier {
     try {
       final catalog = await _guideRepository.loadCatalog();
       _categories = catalog.categories;
+      _categoryByIdMap = {
+        for (final category in _categories) category.id: category,
+      };
       _guides = catalog.guides;
+      _guideByIdMap = {
+        for (final guide in _guides) guide.id: guide,
+      };
+      _recommendationsVersion++;
 
       final active = await _workLogService.fetchActiveRepairs();
       _activeRepairs
@@ -370,23 +387,9 @@ class MendoraProvider extends ChangeNotifier {
     }
   }
 
-  RepairCategory? categoryById(String id) {
-    for (final category in _categories) {
-      if (category.id == id) {
-        return category;
-      }
-    }
-    return null;
-  }
+  RepairCategory? categoryById(String id) => _categoryByIdMap[id];
 
-  RepairGuide? guideById(String id) {
-    for (final guide in _guides) {
-      if (guide.id == id) {
-        return guide;
-      }
-    }
-    return null;
-  }
+  RepairGuide? guideById(String id) => _guideByIdMap[id];
 
   List<RepairGuide> guidesForCategory(String categoryId) {
     return _guides.where((guide) => guide.categoryId == categoryId).toList();
@@ -522,6 +525,7 @@ class MendoraProvider extends ChangeNotifier {
         await _syncService.syncActiveRepair(uid, updated);
       }
     }
+    _recommendationsVersion++;
     notifyListeners();
   }
 
@@ -532,6 +536,7 @@ class MendoraProvider extends ChangeNotifier {
     if (uid != null && uid.isNotEmpty) {
       await _syncService.deleteActiveRepair(uid, guideId);
     }
+    _recommendationsVersion++;
     notifyListeners();
   }
 
@@ -570,6 +575,7 @@ class MendoraProvider extends ChangeNotifier {
       body: 'Logged "${guide.title}" (~\$${estimatedSavings.round()} saved).',
       type: NotificationType.milestone,
     );
+    _recommendationsVersion++;
     notifyListeners();
   }
 
@@ -605,6 +611,7 @@ class MendoraProvider extends ChangeNotifier {
     }
     _completedWorks = _completedWorks.where((item) => item.id != id).toList();
     await _workLogService.deleteCompletedWork(id);
+    _recommendationsVersion++;
     notifyListeners();
   }
 
@@ -614,6 +621,7 @@ class MendoraProvider extends ChangeNotifier {
     );
     _completedWorks = [saved, ..._completedWorks]
       ..sort((a, b) => b.completedAt.compareTo(a.completedAt));
+    _recommendationsVersion++;
     notifyListeners();
   }
 
@@ -625,6 +633,7 @@ class MendoraProvider extends ChangeNotifier {
       _bookmarkedGuideIds.remove(guideId);
     }
     await _workLogService.setBookmarked(guideId, next);
+    _recommendationsVersion++;
     notifyListeners();
   }
 
@@ -635,6 +644,7 @@ class MendoraProvider extends ChangeNotifier {
       _focusTopics.add(categoryId);
     }
     await _workLogService.saveFocusTopics(_focusTopics);
+    _recommendationsVersion++;
     notifyListeners();
   }
 
@@ -695,10 +705,12 @@ class MendoraProvider extends ChangeNotifier {
     if (!currentRole.canVerifyLocalRepairs) {
       return;
     }
+    bool? newVerifiedState;
     _localRepairs = _localRepairs.map((place) {
       if (place.id != placeId) {
         return place;
       }
+      newVerifiedState = !place.verified;
       return LocalRepairPlace(
         id: place.id,
         name: place.name,
@@ -712,18 +724,16 @@ class MendoraProvider extends ChangeNotifier {
         priceHint: place.priceHint,
         isOpenNow: place.isOpenNow,
         hoursLabel: place.hoursLabel,
-        verified: !place.verified,
+        verified: newVerifiedState!,
         specialties: place.specialties,
         summary: place.summary,
         latitude: place.latitude,
         longitude: place.longitude,
       );
     }).toList();
-    final updated = _localRepairs.firstWhere(
-      (p) => p.id == placeId,
-      orElse: () => _localRepairs.first,
-    );
-    await _syncService.setLocalRepairVerified(placeId, updated.verified);
+    if (newVerifiedState != null) {
+      await _syncService.setLocalRepairVerified(placeId, newVerifiedState!);
+    }
     notifyListeners();
   }
 
@@ -735,7 +745,13 @@ class MendoraProvider extends ChangeNotifier {
         _localRepairs.where((place) => place.id != placeId).toList();
     _userSubmittedRepairs =
         _userSubmittedRepairs.where((place) => place.id != placeId).toList();
-    _favoriteLocalRepairIds.remove(placeId);
+    if (_favoriteLocalRepairIds.remove(placeId)) {
+      final sorted = _favoriteLocalRepairIds.toList()..sort();
+      await _workLogService.savePreference(
+        _favoriteLocalRepairsKey,
+        jsonEncode(sorted),
+      );
+    }
     await _syncService.deleteLocalRepair(placeId);
     notifyListeners();
   }
@@ -976,6 +992,7 @@ class MendoraProvider extends ChangeNotifier {
     _activeRepairs.clear();
     _completedWorks = [];
     await _workLogService.clearWorkHistory();
+    _recommendationsVersion++;
     notifyListeners();
   }
 
@@ -1433,10 +1450,10 @@ class MendoraProvider extends ChangeNotifier {
       savedPlace,
       ..._userSubmittedRepairs.where((item) => item.id != savedPlace.id),
     ];
-    _localRepairs = [
+    _localRepairs = _recomputeDistancesAndSort([
       savedPlace,
       ..._localRepairs.where((item) => item.id != savedPlace.id),
-    ];
+    ]);
 
     final serialized = _userSubmittedRepairs
         .map((item) => <String, dynamic>{'id': item.id, ...item.toMap()})

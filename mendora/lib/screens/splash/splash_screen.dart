@@ -201,20 +201,23 @@ class _SplashScreenState extends State<SplashScreen>
             alignment: Alignment.center,
             children: [
               // Ambient drifting blueprint rings & subtle dot accents
-              AnimatedBuilder(
-                animation: Listenable.merge([
-                  _ringsProgress,
-                  _ambientController,
-                ]),
-                builder: (context, _) {
-                  return CustomPaint(
-                    size: Size.infinite,
-                    painter: _SplashBackdropPainter(
-                      expandProgress: _ringsProgress.value,
-                      ambientPhase: _ambientController.value,
-                    ),
-                  );
-                },
+              // Isolated in a RepaintBoundary so backdrop frames never repaint text/logo.
+              RepaintBoundary(
+                child: AnimatedBuilder(
+                  animation: Listenable.merge([
+                    _ringsProgress,
+                    _ambientController,
+                  ]),
+                  builder: (context, _) {
+                    return CustomPaint(
+                      size: Size.infinite,
+                      painter: _SplashBackdropPainter(
+                        expandProgress: _ringsProgress.value,
+                        ambientPhase: _ambientController.value,
+                      ),
+                    );
+                  },
+                ),
               ),
 
               // Center brand lockup: Logo + wordmark + tagline
